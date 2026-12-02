@@ -100,3 +100,13 @@ There are no down migrations. Historical upgrades rebuild the application table 
 - **Sign-in or signup fails.** Verify the browser URL matches `BETTER_AUTH_URL`, the proxy forwards the host and HTTPS scheme, and the invite is current. Test with an isolated account before rotating any credentials.
 - **Booking stuck before Crew ready.** Check that the job is approved under **Pilot desk**. On **Staffing desk**, compare the confirmed count with headcount for each uncancelled role and shift. Offers are holds until accepted. Check expired offers, overlapping assignments, withdrawals, cancelled shifts and whether a shift has already started. If a shift ran short without a room, use **Manage attendance** from the staffing desk to close it and reconcile it.
 - **After backup, restart or restore.** Recheck health, sign in, open a known booking’s original room URL as an authorized member, and review its settlement. A completed room remains read-only.
+
+## Vercel
+
+CrewLocal uses Node.js 24 and a SQLite database on a persistent, writable filesystem. Vercel builds the public entry point, while the single CrewLocal instance from the production steps above runs the application and owns the database. A local SQLite file in a Vercel function would be temporary and would not reliably share bookings or sessions across requests.
+
+1. Build and start CrewLocal on a host with a persistent volume, using the production instructions above. Give that server a distinct, trusted HTTPS origin, such as `https://crewlocal-origin.example.com`. On that server set `BETTER_AUTH_URL` to the exact **public Vercel origin** used by browsers, such as `https://crewlocal-jsr.vercel.app`. Keep the SQLite path, auth secret, invite code, and pilot mode on the persistent server.
+2. In Vercel, select Node.js 24.x and the repository root. Set the Production build environment variable `CREWLOCAL_UPSTREAM_URL` to the **persistent server’s HTTPS origin**, without a path. The repository’s `vercel.json` selects the Vercel build. Leave its build command in place and redeploy after changing the upstream.
+3. Open the public Vercel origin and check `/api/health` returns 200 with `{"status":"ok"}`. Test an invite-only signup and sign-in using that origin. Use the same public origin for the session and browser links. If Vercel shows the setup page and health returns 503 with `setup_required`, the app is waiting for the upstream configuration or the rewrite is not reaching it.
+
+Keep preview deployments unconfigured unless they have their own isolated persistent server and matching public preview origin. Do not reuse the production database for preview tests.

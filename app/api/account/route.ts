@@ -1,8 +1,9 @@
 import { acceptsPilotInvite } from '../../../lib/pilot-config';
 import { authOrigin, getAuth, normalizeEmail } from '../../../lib/auth.mjs';
-import { formRedirect, sameOrigin } from '../../../lib/forms';
+import { formRedirect, privateJson, sameOrigin } from '../../../lib/forms';
 
 export async function POST(request: Request) {
+  if (process.env.CREWLOCAL_VERCEL_MODE === '1') return privateJson({ error: 'CrewLocal is awaiting server setup.' }, 503);
   if (!sameOrigin(request)) return new Response('Cross-origin submission', { status: 403 });
   const form = await request.formData();
   const field = (key: string) => String(form.get(key) ?? '');

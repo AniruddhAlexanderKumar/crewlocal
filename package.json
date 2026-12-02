@@ -12,10 +12,11 @@
     "db:migrate": "node scripts/database.mjs migrate",
     "db:backup": "node scripts/database.mjs backup",
     "db:restore": "node scripts/database.mjs restore",
-    "verify:phone": "node scripts/verify-phone.mjs"
+    "verify:phone": "node scripts/verify-phone.mjs",
+    "build:vercel": "CREWLOCAL_VERCEL=1 next build"
   },
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "dependencies": {
     "better-auth": "^1.7.29",

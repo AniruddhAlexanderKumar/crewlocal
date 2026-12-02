@@ -5,6 +5,7 @@ import type { Account } from './db';
 
 export async function activeAccount(): Promise<Account | null> {
   const requestHeaders = await headers();
+  if (process.env.CREWLOCAL_VERCEL_MODE === '1') redirect('/deployment-setup');
   const session = await getAuth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
   const { id, name, role } = session.user;

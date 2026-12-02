@@ -4,6 +4,7 @@ import { privateJson } from '../../../lib/forms';
 export const dynamic = 'force-dynamic';
 
 export function GET() {
+  if (process.env.CREWLOCAL_VERCEL_MODE === '1') return privateJson({ status: 'setup_required' }, 503);
   try {
     const connection = db();
     const schema = connection.prepare(`SELECT COUNT(*) AS count FROM sqlite_schema

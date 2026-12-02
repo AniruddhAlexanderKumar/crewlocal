@@ -5,7 +5,7 @@ CrewLocal is a local Next.js, TypeScript, and SQLite marketplace for jobs with o
 ## Pilot handoff
 
 - [Operator playbook](docs/operator-playbook.md) for invitations, staffing, exceptions, and reconciliation.
-- [Technical runbook](docs/technical-runbook.md) for the production launcher, HTTPS, migrations, and backups.
+- [Technical runbook](docs/technical-runbook.md) for the production launcher, HTTPS, migrations, and backups. See [Vercel setup](docs/technical-runbook.md#vercel) if you use Vercel as the public entry point.
 
 ## First run
 

@@ -110,3 +110,11 @@ CrewLocal uses Node.js 24 and a SQLite database on a persistent, writable filesy
 3. Open the public Vercel origin and check `/api/health` returns 200 with `{"status":"ok"}`. Test an invite-only signup and sign-in using that origin. Use the same public origin for the session and browser links. If Vercel shows the setup page and health returns 503 with `setup_required`, the app is waiting for the upstream configuration or the rewrite is not reaching it.
 
 Keep preview deployments unconfigured unless they have their own isolated persistent server and matching public preview origin. Do not reuse the production database for preview tests.
+
+## Render
+
+[Deploy CrewLocal to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FAniruddhAlexanderKumar%2Fcrewlocal). Sign in, connect GitHub if asked, and review the price shown before approving the Blueprint. It uses a paid Starter service and a persistent disk. The free service does not support that disk.
+
+Render builds the app, generates the auth secret and pilot invite code, and keeps SQLite at `/var/data/crewlocal.sqlite`. Startup creates the database if needed. Open the service's HTTPS link once Render reports it is live. Use that link directly. The app uses Render's assigned HTTPS origin automatically. Set `BETTER_AUTH_URL` explicitly only when switching to a different public domain.
+
+Read `CREWLOCAL_PILOT_INVITE_CODE` in the Render service's **Environment** tab for invite-only signup. For the first operator, run the operator command from this runbook in the service's **Shell**, omitting `--env-file=/etc/crewlocal/pilot.env` because Render already provides the environment. A Render deployment starts with a fresh database unless you restore an existing backup into its disk.

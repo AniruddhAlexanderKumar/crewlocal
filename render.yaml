@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: crewlocal
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && env -u BETTER_AUTH_SECRET -u CREWLOCAL_PILOT_INVITE_CODE npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: crewlocal-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: CREWLOCAL_DB
+        value: /var/data/crewlocal.sqlite
+      - key: CREWLOCAL_BIND_HOST
+        value: 0.0.0.0
+      - key: CREWLOCAL_PILOT_MODE
+        value: "1"
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: CREWLOCAL_PILOT_INVITE_CODE
+        generateValue: true

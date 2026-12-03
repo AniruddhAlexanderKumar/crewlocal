@@ -4,11 +4,11 @@ import { db } from '../lib/database.mjs';
 import { validatePilotRuntime } from '../lib/pilot-runtime.mjs';
 
 try {
-  const { port } = validatePilotRuntime();
+  const { port, hostname } = validatePilotRuntime();
   process.umask(0o077);
   db().close();
   const require = createRequire(import.meta.url);
-  const server = spawn(process.execPath, [require.resolve('next/dist/bin/next'), 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
+  const server = spawn(process.execPath, [require.resolve('next/dist/bin/next'), 'start', '--hostname', hostname, '--port', String(port)], {
     stdio: 'inherit',
     env: { ...process.env, NODE_ENV: 'production', CREWLOCAL_DEPLOYMENT: 'pilot' },
   });

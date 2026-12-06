@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { JobForm } from './job-form';
 import { jobForRevision } from '../../lib/db';
 import { pilotMode } from '../../lib/pilot-config';
 import Link from 'next/link';
@@ -19,7 +21,8 @@ export default async function PostJob({ searchParams }: { searchParams: Promise<
   return <Shell account={account} current="post">
     <div className="form-heading"><Link href="/" className="back-link">My jobs</Link><h1>{job ? 'Revise job' : 'Post a job'}</h1><p>Share the task, shift and pay with workers in Jamshedpur.</p></div>
     {error && <p role="alert" className="alert">{error}</p>}
-    <form method="post" action="/api/action" className="job-form">
+    <JobForm>
+      <input type="hidden" name="submissionId" value={randomUUID()} />
       <input type="hidden" name="action" value={job ? 'revise-job' : 'post'} />
       {job && <><input type="hidden" name="job" value={job.id} /><input type="hidden" name="reviewVersion" value={job.reviewVersion} />
         <p>Operator feedback {job.reviewReason}</p></>}
@@ -33,10 +36,13 @@ export default async function PostJob({ searchParams }: { searchParams: Promise<
         key: String(shift.id), name: shift.name, starts: shift.starts, ends: shift.ends,
         roles: shift.roles.map(role => ({ key: String(role.id), name: role.name, needed: String(role.needed), pay: (role.pay / 100).toFixed(2), skills: role.skills })),
       }))} />
-      <label>Exact address (optional, private)<textarea name="address" defaultValue={job?.address} rows={2} maxLength={300} placeholder="Street address and building" />
-        <small>Enter the exact address here so it appears only in the private job room.</small>
-      </label>
+      <details className="withdrawal" open={!!job?.address}>
+        <summary>Add a private job address</summary>
+        <label>Exact address (optional, private)<textarea name="address" defaultValue={job?.address} rows={2} maxLength={300} placeholder="Street address and building" />
+          <small>The exact address appears in the private job room.</small>
+        </label>
+      </details>
       <button className="button primary"><Plus size={18} />{submitLabel}</button>
-    </form>
+    </JobForm>
   </Shell>;
 }

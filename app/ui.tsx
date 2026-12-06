@@ -20,13 +20,13 @@ export function Shell({ account, current, children }: { account: Account; curren
       <Brand />
       <nav aria-label="Workspace">
         <p className="nav-label">WORKSPACE</p>
+        {account.role === 'Operator' && <Link href="/pilot" aria-current={current === 'pilot' ? 'page' : undefined}>Pilot desk</Link>}
         <Link href="/" aria-current={current === 'jobs' ? 'page' : undefined}><BriefcaseBusiness size={18} />{worker ? 'Browse jobs' : account.role === 'Operator' ? 'Staffing desk' : 'My jobs'}</Link>
         {worker && <Link href="/?view=applications" aria-current={current === 'applications' ? 'page' : undefined}><PanelsTopLeft size={18} />My applications</Link>}
         {account.role === 'Customer' && <Link href="/post" aria-current={current === 'post' ? 'page' : undefined}><Plus size={18} />Post a job</Link>}
         <Link href="/?view=rooms" aria-current={current === 'rooms' ? 'page' : undefined}><LockKeyhole size={17} />Job rooms</Link>
         {worker && <Link href="/profile" aria-current={current === 'profile' ? 'page' : undefined}><UserRound size={18} />My profile</Link>}
-        {account.role === 'Operator' ? <Link href="/pilot" aria-current={current === 'pilot' ? 'page' : undefined}>Pilot desk</Link>
-          : <Link href="/issues" aria-current={current === 'issues' ? 'page' : undefined}>My issues</Link>}
+        {account.role !== 'Operator' && <Link href="/issues" aria-current={current === 'issues' ? 'page' : undefined}>My issues</Link>}
         <NotificationLink key={unread} initialUnread={unread} selected={current === 'notifications'} />
       </nav>
     </aside>

@@ -9,6 +9,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
+if (process.env.CREWLOCAL_DATABASE_URL || process.env.CREWLOCAL_DATABASE_TOKEN) throw new Error("Unset hosted database configuration before running isolated checks.");
+
 const directory = await mkdtemp(join(tmpdir(), 'crewlocal-verify-'));
 const path = join(directory, 'isolated.sqlite');
 const socket = createServer().listen(0, '127.0.0.1');
@@ -21,6 +23,11 @@ const run = randomUUID().slice(0, 8);
 const password = randomBytes(24).toString('hex');
 let server;
 let serverLog = '';
+
+// Each server restart uses the same port, so requests must not reuse sockets from the previous process.
+function fetch(url, options = {}) {
+  return globalThis.fetch(url, { ...options, headers: { ...options.headers, connection: 'close' } });
+}
 
 async function start() {
   server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], { env });
@@ -126,7 +133,7 @@ async function verify() {
   await stop();
   await start();
   checkEmpty();
-  assert.equal((await page('')).location, '/sign-in');
+  assert.match((await page('')).html, /Find local crews and shifts/);
   assert.equal((await requestForm('action', '', 'post')).headers.get('location'), '/sign-in');
   console.log('PASS fresh migrations and restart leave users, jobs, applications, offers, rooms and sessions empty');
 
@@ -150,7 +157,7 @@ async function bookingChecks(db) {
   }
   async function signIn(email, suppliedPassword = password) {
     const response = await requestForm('account', '', 'sign-in', { email, password: suppliedPassword });
-    assert.equal(response.headers.get('location'), '/');
+    assert.equal(response.headers.get('location'), email === 'operator@example.test' ? '/pilot' : '/');
     return sessionCookie(response);
   }
 
@@ -200,7 +207,7 @@ async function bookingChecks(db) {
   const signedOut = await requestForm('account', signoutAccount, 'sign-out');
   assert.equal(signedOut.headers.get('location'), '/sign-in');
   assert.match(signedOut.headers.getSetCookie().join(' '), /Max-Age=0/i);
-  assert.equal((await page(signoutAccount)).location, '/sign-in');
+  assert.match((await page(signoutAccount)).html, /Find local crews and shifts/);
   console.log('PASS public operator role rejected; email normalization and uniqueness, hashed passwords, CLI operator, sign-in, sign-out and empty states');
 
   async function checkPrivate(job) {

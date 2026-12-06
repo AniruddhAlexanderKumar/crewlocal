@@ -1,7 +1,7 @@
 import { DatabaseSync, backup } from 'node:sqlite';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, rmSync, chmodSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { db } from '../lib/database.mjs';
+import { db, hostedDatabase, migrateHostedDatabase } from '../lib/database.mjs';
 import { validatePilotRuntime } from '../lib/pilot-runtime.mjs';
 
 function snapshotCheck(database) {
@@ -43,9 +43,13 @@ async function copySnapshot(source, destination) {
 
 try {
   const [action, first, second, ...extra] = process.argv.slice(2);
-  if (extra.length) throw new Error('Usage: migrate [--pilot], backup DESTINATION, or restore SNAPSHOT NEW_DATABASE');
-  if (action === 'migrate' && (!first || first === '--pilot') && !second) {
+  if (extra.length) throw new Error('Usage: migrate [--pilot], migrate-hosted, backup DESTINATION, or restore SNAPSHOT NEW_DATABASE');
+  if (action === 'migrate-hosted' && !first && !second) {
+    migrateHostedDatabase();
+    console.log('Hosted migrations applied.');
+  } else if (action === 'migrate' && (!first || first === '--pilot') && !second) {
     if (first === '--pilot') validatePilotRuntime();
+    if (hostedDatabase()) throw new Error('Use migrate-hosted for remote storage.');
     const connection = db();
     try { snapshotCheck(connection); } finally { connection.close(); }
     console.log('SQLite migrations and integrity check passed.');
@@ -56,7 +60,7 @@ try {
     await copySnapshot(resolve(first), resolve(second));
     console.log('SQLite snapshot restored to a new database.');
   } else {
-    throw new Error('Usage: migrate [--pilot], backup DESTINATION, or restore SNAPSHOT NEW_DATABASE');
+    throw new Error('Usage: migrate [--pilot], migrate-hosted, backup DESTINATION, or restore SNAPSHOT NEW_DATABASE');
   }
 } catch (error) {
   console.error(error instanceof Error && !('code' in error) ? error.message : 'Database operation failed. Check files, permissions, free space, and the SQLite lock.');

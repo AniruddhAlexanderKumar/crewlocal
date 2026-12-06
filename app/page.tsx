@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { BriefcaseBusiness, CheckCheck, ClipboardList, LockKeyhole, Plus, UsersRound } from 'lucide-react';
 import { jobCompleted, crewReady, getWorkerProfile, roleNeedsReplacement, shiftIsUpcoming, staffingOpen, listApplicants, listApplications, listJobs, operatorInstructions, slotsAvailable, type Applicant, type Job, type Requirement } from '../lib/db';
 import { jobCategories } from '../lib/jobs';
-import { requireAccount } from '../lib/session';
+import { activeAccount } from '../lib/session';
 import { AttendanceRecord, AttendanceTotals } from './attendance-ui';
-import { Action, JobCard, RoleFacts, RoomLink, Shell, ShiftTime } from './ui';
+import { Action, Brand, JobCard, RoleFacts, RoomLink, Shell, ShiftTime } from './ui';
 
 const states = {
   interested: 'Interested',
@@ -68,7 +68,16 @@ function FeedFilters({ areas, area, category, date }: { areas: string[]; area: s
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const account = await requireAccount();
+  const account = await activeAccount();
+  if (!account) return <main className="auth-screen welcome">
+    <Brand />
+    <h1>Find local crews and shifts in Jamshedpur</h1>
+    <p>Post a job or apply for a shift. The local operator reviews jobs and coordinates crews. Once the crew is ready, reporting details are shared in a private job room.</p>
+    <div className="responses">
+      <Link href="/sign-in" className="button primary">Sign in</Link>
+      <Link href="/sign-up" className="button secondary">Join with an invite</Link>
+    </div>
+  </main>;
   const query = await searchParams;
   const param = (name: string) => typeof query[name] === 'string' ? query[name] : '';
   const [view, filter, error, area, category, date] = ['view', 'filter', 'error', 'area', 'category', 'date'].map(param);
@@ -90,8 +99,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const myJobs = new Set(applications.map(application => application.job));
   const myRooms = new Set(applications.filter(application => application.status === 'confirmed').map(application => application.job));
   const matchesDate = (starts: string) => !date || starts.slice(0, 10) === date;
-  const showsOpening = (role: Requirement) => role.confirmed < role.needed;
+  const showsOpening = (role: Requirement) => role.confirmed < role.needed && ownApplications.get(role.id)?.status !== 'confirmed';
+  const operator = account.role === 'Operator';
+  const detail = operator && /^\d+$/.test(param('job'));
+  const pendingOffers = applications.filter(application => application.status === 'offered');
   const visible = jobs.filter(job => {
+    if (detail) return String(job.id) === param('job');
     if (rooms) return !!job.room && (customer || account.role === 'Operator' || myRooms.has(job.id));
     if (myApplications) return myJobs.has(job.id);
     if (feed) return (!area || job.area.toLowerCase() === area.toLowerCase()) &&
@@ -104,9 +117,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const title = rooms ? 'Job rooms' : myApplications ? 'My applications' : customer ? 'My jobs' : worker ? 'Find local shifts' : 'Staffing desk';
 
   return <Shell account={account} current={rooms ? 'rooms' : myApplications ? 'applications' : 'jobs'}>
+    {customer && param('saved') === '1' && <p className="notice" role="status">Job saved. Follow its status in My jobs.</p>}
     {myApplications && param('withdrawn') === '1' && <p className="notice" role="status">Assignment withdrawn. The operator can arrange a replacement.</p>}
     {error && <p role="alert" className="alert">{error}</p>}
-    {!rooms && !myApplications && <section className="hero">
+    {detail && <Link href="/pilot">Back to Pilot desk</Link>}
+    {!detail && !rooms && !myApplications && <section className="hero">
       <div className="hero-content"><p className="hero-kicker"><span /> JAMSHEDPUR WORKSPACE</p>
         <h1>{customer ? 'Your staffing dashboard' : worker ? 'Find your next shift' : 'Manage job staffing'}</h1>
         <p>{customer ? 'Post jobs and track your crew from interest to confirmation.' : worker ? 'Browse local jobs, express interest and respond to offers.' : 'Review applicants, offer slots and get crews ready for their shifts.'}</p>
@@ -119,11 +134,31 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <div><span className="metric-icon amber"><UsersRound size={21}/></span><div><span>Staffing open</span><strong>{jobs.filter(staffingOpen).length}</strong></div></div>
       <div><span className="metric-icon green"><CheckCheck size={21}/></span><div><span>Crews ready</span><strong>{jobs.filter(crewReady).length}</strong></div></div>
     </div>}
+    {!rooms && !myApplications && <>
+      {account.role === 'Operator' && jobs.some(job => job.reviewStatus === 'pending') &&
+        <Link className="button primary" href="/pilot#review">Review {jobs.filter(job => job.reviewStatus === 'pending').length} pending jobs</Link>}
+      {feed && !profile && <Link className="button secondary" href="/profile">Complete your profile to apply</Link>}
+      {feed && pendingOffers.length > 0 &&
+        <Link className="button primary" href="/?view=applications">Respond to {pendingOffers.length} {pendingOffers.length === 1 ? 'offer' : 'offers'}</Link>}
+    </>}
+    {myApplications && pendingOffers.length > 0 && <section className="room-panel offer-summary">
+      <h2>Offers to respond to</h2>
+      {pendingOffers.map(offer => {
+        const job = jobs.find(item => item.id === offer.job);
+        const shift = job?.shifts.find(item => item.roles.some(role => role.id === offer.requirement));
+        const role = shift?.roles.find(item => item.id === offer.requirement);
+        if (!shift || !job || !role) return null;
+        return <div key={offer.requirement}>
+          <Link href={'#assignment-' + offer.requirement}>{job.title} · {role.name}</Link>
+          <ShiftTime shift={shift} />
+        </div>;
+      })}
+    </section>}
     <section className="job-section" aria-labelledby="jobs-heading">
       <div className="section-header">
         <div>{rooms || myApplications ? <h1 id="jobs-heading">{title}</h1> : <h2 id="jobs-heading">{title}</h2>}
           <p>{rooms ? 'Reporting details and rosters for your confirmed crews.' : myApplications ? 'Track interest, offers and confirmations.' : customer ? 'Track staffing progress and open ready job rooms.' : worker ? 'Available shifts across Jamshedpur.' : 'Review applicants and manage offers for each job.'}</p></div>
-        {!worker && !rooms && <nav className="filters" aria-label="Filter jobs">
+        {!worker && !rooms && !detail && <nav className="filters" aria-label="Filter jobs">
           {[['/', 'All jobs', ''], ['/?filter=staffing', 'Staffing', 'staffing'], ['/?filter=ready', 'Crew ready', 'ready']].map(([href, label, value]) =>
             <Link key={href} href={href!} aria-current={filter === value ? 'page' : undefined}>{label}</Link>)}
         </nav>}
@@ -132,6 +167,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       {visible.length === 0 && <div className="empty">{rooms ? <LockKeyhole /> : <ClipboardList />}<p>{rooms ? 'Your job rooms appear when the full crew confirms.' : myApplications ? 'Your applications appear here after you express interest.' : worker ? area || category || date ? 'No shifts match these filters.' : 'No shifts are available right now.' : jobs.length ? 'No jobs match this filter.' : customer ? 'You haven’t posted any jobs yet.' : 'No staffing requests yet. New jobs will appear here.'}</p>{myApplications && <Link className="button primary" href="/">Browse jobs</Link>}</div>}
       <div className="job-grid">
         {visible.map(job => <JobCard key={job.id} job={job}>
+          {myApplications && job.room && myRooms.has(job.id) && <RoomLink job={job} />}
+          {operator && !rooms && !detail && <Link href={'/?job=' + job.id}>View booking details</Link>}
+          {detail && <nav className="responses" aria-label="Job management">
+            {job.reviewStatus === 'pending' ? <Link href={'/pilot#review-' + job.id}>Review submission</Link> : <span>Review decision recorded</span>}
+            {job.reviewStatus === 'approved' && <Link href={'/attendance/' + job.id}>Attendance and closeout</Link>}
+            {jobCompleted(job) && <Link href={'/settlements/' + job.id}>Settlement</Link>}
+          </nav>}
           {!rooms && job.shifts.map(shift => {
             const upcoming = job.reviewStatus === 'approved' && shiftIsUpcoming(shift);
             if (feed && (!upcoming || !matchesDate(shift.starts))) return null;
@@ -152,13 +194,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                 const available = slotsAvailable(role);
                 const availability = available > 0 ? available + (available === 1 ? ' slot available' : ' slots available')
                   : role.confirmed === role.needed ? 'Role filled' : 'Slots currently held';
-                return <div className="role-group" id={myApplications ? 'assignment-' + role.id : undefined} key={role.id}>
+                return <div className="role-group" id={myApplications ? 'assignment-' + role.id : operator ? 'role-' + role.id : undefined} key={role.id}>
                   <h5>{role.name}</h5>
                   {upcoming && roleNeedsReplacement(role) && <span className="badge open">Replacement needed</span>}
                   <RoleFacts role={role} />
                   <p className="availability">{worker && upcoming ? availability : `${role.confirmed} of ${role.needed} confirmed`}</p>
                   {customer && !shift.cancelledAt && !shiftIsUpcoming(shift) && <AttendanceTotals role={role} />}
-                  {account.role === 'Operator' && job.reviewStatus === 'approved' && <OperatorRole job={job} role={role} upcoming={upcoming}
+                  {operator && job.reviewStatus === 'approved' && <OperatorRole job={job} role={role} upcoming={upcoming}
                     applications={applicants.filter(application => application.requirement === role.id)} />}
                   {application && <strong className="application-status">{states[application.status]}</strong>}
                   {feed && !application && (available === 0
@@ -175,7 +217,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
                       <Action name="withdraw" job={job.id} requirement={role.id} variant="secondary">Confirm withdrawal</Action>
                     </details>
                     : <p className="availability">This shift has started. Contact the operator for help.</p>)}
-                  {upcoming && application?.status === 'offered' && <div className="responses">
+                  {feed && application?.status === 'offered' && <Link className="button primary" href={'/?view=applications#assignment-' + role.id}>Respond to offer</Link>}
+                  {myApplications && upcoming && application?.status === 'offered' && <div className="responses">
                     <Action name="confirm" job={job.id} requirement={role.id}>Accept offer</Action>
                     <Action name="decline" job={job.id} requirement={role.id} variant="secondary">Decline</Action>
                   </div>}
@@ -184,6 +227,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             </section>;
           })}
           {!rooms && customer && <>
+            {job.reviewStatus === 'approved' && <p className="availability">{jobCompleted(job)
+              ? 'Shifts are closed. Open your bill for the settlement status.'
+              : job.room ? 'Open the job room for reporting details and the current roster.'
+              : staffingOpen(job) ? 'The operator will offer slots and track confirmations. The room opens when the crew is ready.'
+              : 'The operator will record attendance and close the shifts.'}</p>}
             {job.reviewReason && <p>{job.reviewReason}</p>}
             {job.reviewStatus === 'pending' && <p>The operator will review your job before workers can see it.</p>}
             {job.reviewStatus === 'changes' && <Link className="button secondary" href={'/post?edit=' + job.id}>Revise and resubmit</Link>}
@@ -205,7 +253,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             <Link className="button secondary" href={'/settlements/' + job.id}>
               {customer ? 'View bill' : worker ? 'View my payouts' : 'Review settlement'}
             </Link>}
-          {job.room && (rooms || customer || myRooms.has(job.id)) && <RoomLink job={job} />}
+          {job.room && (rooms || customer || (!myApplications && myRooms.has(job.id))) && <RoomLink job={job} />}
           {!rooms && account.role === 'Operator' && job.reviewStatus === 'approved' && <OperatorReporting job={job} instructions={instructions?.get(job.id) ?? ''} />}
         </JobCard>)}
       </div>

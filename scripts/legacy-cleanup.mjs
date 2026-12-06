@@ -60,7 +60,7 @@ function review(db, migrated) {
     }
     known.push('shift_closures');
   }
-  for (const table of ['notifications', 'room_messages', 'settlements', 'settlement_lines', 'settlement_adjustments', 'settlement_payments']) {
+  for (const table of ['notifications', 'room_messages', 'settlements', 'settlement_lines', 'settlement_adjustments', 'settlement_payments', 'job_submissions']) {
     if (tables.includes(table)) {
       if (db.prepare(`SELECT 1 FROM ${table} WHERE job IN (1,2,3)`).get()) return 'Coordination records exist.';
       known.push(table);

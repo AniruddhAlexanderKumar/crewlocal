@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { requireAccount } from '../../lib/session';
-import { listApplicants, listJobs, shiftIsUpcoming, type Job } from '../../lib/db';
+import { listApplicants, listJobs, roleNeedsReplacement, shiftIsUpcoming, type Job } from '../../lib/db';
+import { db } from '../../lib/database.mjs';
 import { operatorIssues, pendingCancellations } from '../../lib/pilot';
 import { RoleFacts, Shell, ShiftTime } from '../ui';
 
@@ -26,15 +27,23 @@ export default async function PilotDesk({ searchParams }: { searchParams: Promis
   const requests = new Map(pendingCancellations(account).map(request => [request.job, request]));
   const applicants = listApplicants(account);
   const issues = operatorIssues(account);
+  const staffing = businesses.filter(job => job.reviewStatus === 'approved').flatMap(job =>
+    job.shifts.filter(shiftIsUpcoming).flatMap(shift => shift.roles.filter(role => role.confirmed < role.needed)
+      .map(role => ({ job, shift, role, replacement: roleNeedsReplacement(role) }))))
+    .sort((a, b) => Number(b.replacement) - Number(a.replacement) || a.shift.starts.localeCompare(b.shift.starts));
+  const attendance = businesses.filter(job => job.reviewStatus === 'approved').flatMap(job =>
+    job.shifts.filter(shift => !shift.cancelledAt && !shift.closedAt && !shiftIsUpcoming(shift)).map(shift => ({ job, shift })));
+  const settlements = db().prepare(`SELECT jobs.id, jobs.title, settlements.needsReview FROM settlements
+    JOIN jobs ON jobs.id = settlements.job WHERE settlements.finalizedAt IS NULL ORDER BY jobs.id DESC`).all() as { id: number; title: string; needsReview: number }[];
   const resolved = status === 'resolved';
   return <Shell account={account} current="pilot">
     <div className="form-heading"><h1>Pilot desk</h1><p>Review new jobs, handle cancellations, and resolve private reports.</p></div>
-    <nav className="filters" aria-label="Pilot desk sections"><a href="#review">Job review</a><a href="#cancellations">Cancellations</a><a href="#issues">Issues</a></nav>
+    <nav className="filters" aria-label="Pilot desk sections"><a href="#review">Job review</a><a href="#staffing">Staffing gaps</a><a href="#attendance">Attendance</a><a href="#settlements">Settlements</a><a href="#cancellations">Cancellations</a><a href="#issues">Issues</a></nav>
     {error && <p className="alert" role="alert">{error}</p>}
     <section className="job-section" id="review"><h2>Job review queue</h2>
       {!pending.length && <p>No jobs awaiting review.</p>}
-      {pending.map(job => <article className="room-panel money-panel" key={job.id}>
-        <h3>{job.title}</h3><JobScope job={job} />
+      {pending.map(job => <article className="room-panel money-panel" key={job.id} id={'review-' + job.id}>
+        <h3>{job.title}</h3><p>Awaiting approval before workers can apply.</p><JobScope job={job} />
         <form className="job-form" method="post" action={endpoint}>
           <input type="hidden" name="action" value="review" /><input type="hidden" name="job" value={job.id} />
           <input type="hidden" name="version" value={job.reviewVersion} />
@@ -44,6 +53,29 @@ export default async function PilotDesk({ searchParams }: { searchParams: Promis
           <button className="button primary">Save decision</button>
         </form>
       </article>)}
+    </section>
+    <section className="job-section" id="staffing"><h2>Staffing gaps</h2>
+      {!staffing.length && <p>No upcoming shifts need workers.</p>}
+      <ul className="desk-list">{staffing.map(({ job, shift, role, replacement }) => <li key={role.id}>
+        <Link href={'/?job=' + job.id + '#role-' + role.id}>{job.title} · {shift.name} · {role.name}</Link>
+        <p>{replacement ? 'Replacement needed · ' : ''}{role.confirmed} of {role.needed} confirmed · {role.offered} held</p>
+        <ShiftTime shift={shift} />
+      </li>)}</ul>
+    </section>
+    <section className="job-section" id="attendance"><h2>Attendance and closeout</h2>
+      {!attendance.length && <p>No started shifts awaiting attendance or closeout.</p>}
+      <ul className="desk-list">{attendance.map(({ job, shift }) => <li key={shift.id}>
+        <Link href={'/attendance/' + job.id}>{job.title} · {shift.name}</Link>
+        <p>Shift started and attendance is still open.</p>
+        <ShiftTime shift={shift} />
+      </li>)}</ul>
+    </section>
+    <section className="job-section" id="settlements"><h2>Settlements to review</h2>
+      {!settlements.length && <p>No draft settlements to review.</p>}
+      <ul className="desk-list">{settlements.map(item => <li key={item.id}>
+        <Link href={'/settlements/' + item.id}>{item.title}</Link>
+        <p>{item.needsReview ? 'Attendance changed. Review the totals before finalizing.' : 'Draft is ready for operator review.'}</p>
+      </li>)}</ul>
     </section>
     <section className="job-section" id="cancellations"><h2>Cancellations</h2>
       {!requests.size && <p>No customer cancellation requests.</p>}

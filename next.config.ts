@@ -24,6 +24,7 @@ function vercelUpstream() {
 const upstream = vercelUpstream();
 const config: NextConfig = {
   devIndicators: false,
+  serverExternalPackages: ['libsql'],
   env: { CREWLOCAL_VERCEL_MODE: vercel ? '1' : '0' },
   ...(upstream && {
     async rewrites() {

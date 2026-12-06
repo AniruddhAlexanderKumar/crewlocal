@@ -5,7 +5,7 @@ CrewLocal is a local Next.js, TypeScript, and SQLite marketplace for jobs with o
 ## Pilot handoff
 
 - [Operator playbook](docs/operator-playbook.md) for invitations, staffing, exceptions, and reconciliation.
-- [Technical runbook](docs/technical-runbook.md) for the production launcher, HTTPS, migrations, and backups. See [Vercel setup](docs/technical-runbook.md#vercel) if you use Vercel as the public entry point.
+- [Technical runbook](docs/technical-runbook.md) for the production launcher, HTTPS, migrations, and backups. See [Vercel setup](docs/technical-runbook.md#vercel) to run the full app with a durable hosted database.
 
 ## First run
 
@@ -116,3 +116,8 @@ npm run verify:phone
 ```
 
 The drill needs OpenSSL and Chromium. It defaults to `/usr/bin/chromium`; set `CREWLOCAL_CHROMIUM` to a different executable path if needed. It starts a strict production pilot behind a temporary local HTTPS proxy, drives Chromium with a 360 × 800 touch viewport, and deletes its test SQLite files and credentials afterward. Only the test fixture’s scheduled windows are advanced to exercise attendance and closeout without waiting.
+
+
+The operator lands on **Pilot desk**, which links to review, staffing and replacement gaps, attendance, and draft settlements. Workers can jump to pending offers from **My applications**. Before submitting, customers can review IST shift timing, headcount, and estimated cost.
+
+Run the desktop browser drill with `CREWLOCAL_TEST_DESKTOP=1 npm run verify:phone`. To run the same workflow against a disposable local libSQL server, set `CREWLOCAL_TEST_SQLD` to the path of the `sqld` binary. That drill runs two Next.js processes to check a race for the final slot and concurrent confirmation. Unset any hosted database credentials before either drill.

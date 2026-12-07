@@ -412,7 +412,7 @@ try {
   await languageContext.close();
   console.log('PASS language picker covers deep links, remembers the choice, and supports Urdu direction');
 
-  const pwaContext = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  const pwaContext = await browser.newContext({ viewport: { width: 360, height: 800 }, ignoreHTTPSErrors: true });
   await pwaContext.addCookies([{ name: 'crewlocal-language', value: 'en', url: origin }]);
   const pwa = await pwaContext.newPage();
   await pwa.goto(origin);

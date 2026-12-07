@@ -1,3 +1,4 @@
+import { operatorContact, shareJob } from '../lib/whatsapp';
 import { getTranslator } from '../lib/language-server';
 import { Landing } from './landing';
 import { cancellationResponses, pendingCancellations } from '../lib/pilot';
@@ -77,6 +78,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const param = (name: string) => typeof query[name] === 'string' ? query[name] : '';
   const [view, filter, error, area, category, date] = ['view', 'filter', 'error', 'area', 'category', 'date'].map(param);
   const customer = account.role === 'Customer';
+  const whatsapp = customer ? operatorContact() : undefined;
   const worker = account.role === 'Worker';
   const rooms = view === 'rooms';
   const myApplications = worker && view === 'applications';
@@ -162,6 +164,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       {visible.length === 0 && <div className="empty">{rooms ? <LockKeyhole /> : <ClipboardList />}<p>{rooms ? 'Your job rooms appear when the full crew confirms.' : myApplications ? 'Your applications appear here after you express interest.' : worker ? area || category || date ? 'No shifts match these filters.' : 'No shifts are available right now.' : jobs.length ? 'No jobs match this filter.' : customer ? 'You haven’t posted any jobs yet.' : 'No staffing requests yet. New jobs will appear here.'}</p>{myApplications && <Link className="button primary" href="/">Browse jobs</Link>}</div>}
       <div className="job-grid">
         {visible.map(job => <JobCard key={job.id} job={job}>
+          {account.role === 'Operator' && staffingOpen(job) && <a className="button secondary" href={shareJob(job.title, job.area)}>Share job on WhatsApp</a>}
+          {whatsapp && <a className="button secondary" href={whatsapp}>Contact operator on WhatsApp</a>}
           {myApplications && job.room && myRooms.has(job.id) && <RoomLink job={job} />}
           {operator && !rooms && !detail && <Link href={'/?job=' + job.id}>View booking details</Link>}
           {detail && <nav className="responses" aria-label="Job management">

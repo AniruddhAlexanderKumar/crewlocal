@@ -142,3 +142,9 @@ Official references: [Vercel filesystem guidance](https://vercel.com/kb/guide/is
 Render builds the app, generates the auth secret, and keeps SQLite at `/var/data/crewlocal.sqlite`. Startup creates the database if needed. Open the service's HTTPS link once Render reports it is live. Use that link directly. The app uses Render's assigned HTTPS origin automatically. Set `BETTER_AUTH_URL` explicitly only when switching to a different public domain.
 
 For the first operator, run the operator command from this runbook in the service's **Shell**, omitting `--env-file=/etc/crewlocal/pilot.env` because Render already provides the environment. A Render deployment starts with a fresh database unless you restore an existing backup into its disk.
+
+## Installable app and WhatsApp
+
+Use HTTPS for the web app manifest and service worker. Browsers that provide a native install prompt show **Install CrewLocal**. On iOS use Safari’s Add to Home Screen option. The service worker only caches the generic offline page. To retire the service worker, first deploy a replacement at the same URL that clears the CrewLocal cache and unregisters itself, then remove its registration from the app.
+
+Set `CREWLOCAL_OPERATOR_WHATSAPP` to the operator's approved business number in international format, digits only, to show the customer contact link. Unset the variable to hide that link. CrewLocal's share action opens WhatsApp with a draft. The operator chooses whether and where to send it.

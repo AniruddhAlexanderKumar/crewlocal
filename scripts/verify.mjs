@@ -1003,15 +1003,14 @@ async function bookingChecks(db) {
 
   await stop();
   env.CREWLOCAL_PILOT_MODE = '1';
-  env.CREWLOCAL_PILOT_INVITE_CODE = randomUUID();
   await start();
   assert.equal(db.prepare('SELECT review_status FROM jobs WHERE id = ?').get(started).review_status, 'approved');
   assert.equal((await page(customer, roomURL(started))).status, 200);
-  const invitedSignup = { name: 'Pilot invite fixture', email: 'pilot-invite@example.test', password, role: 'Worker' };
-  const rejectedInvite = await requestForm('account', '', 'sign-up', invitedSignup);
-  assert.match(new URL(rejectedInvite.headers.get('location'), base).searchParams.get('error'), /invite code/i);
-  const acceptedInvite = await requestForm('account', '', 'sign-up', { ...invitedSignup, invite: env.CREWLOCAL_PILOT_INVITE_CODE });
-  assert.equal(acceptedInvite.headers.get('location'), '/sign-in?created=1');
+  const publicSignup = await requestForm('account', '', 'sign-up', {
+    name: 'Pilot worker fixture', email: 'pilot-worker@example.test', password, role: 'Worker',
+  });
+  assert.equal(publicSignup.headers.get('location'), '/sign-in?created=1');
+
 
   const pilot = (cookie, action, fields) => requestForm('pilot', cookie, action, fields);
   const review = async (job, decision, reason = '') => {
@@ -1041,7 +1040,7 @@ async function bookingChecks(db) {
   await review(declinedJob, 'declined', 'Outside pilot scope.');
   assert.match((await page(customer)).html, /Outside pilot scope/);
   assert.doesNotMatch((await page(meera)).html, /Pilot declined fixture/);
-  console.log('PASS invite-only signup, server-side review gating, revision and approval preserve the live worker flow');
+  console.log('PASS public signup, server-side review gating, revision and approval preserve the live worker flow');
 
   const cancelJob = await advancedPost('Pilot partial closeout', [
     segment('Earlier', '2033-01-03', '08:00', '11:00', role('Earlier role')),

@@ -75,7 +75,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <p>Post a job or apply for a shift. The local operator reviews jobs and coordinates crews. Once the crew is ready, reporting details are shared in a private job room.</p>
     <div className="responses">
       <Link href="/sign-in" className="button primary">Sign in</Link>
-      <Link href="/sign-up" className="button secondary">Join with an invite</Link>
+      <Link href="/sign-up" className="button secondary">Create an account</Link>
     </div>
   </main>;
   const query = await searchParams;

@@ -1,8 +1,8 @@
 # CrewLocal operator playbook
 
-## Invite and approve
+## Sign up and approve
 
-1. Ask the technical owner for the pilot link and current invite code. Share them privately with the people invited to the pilot. Ask customers and workers to create their own accounts with their own passwords. The technical owner creates and maintains operator accounts.
+1. Share the CrewLocal link with customers and workers. Ask customers and workers to create their own accounts with their own passwords. The technical owner creates and maintains operator accounts.
 2. Open **Pilot desk → Job review**. Check the job scope, area, IST shift times, headcount and rate for each role. Approve to publish, request changes with a reason, or decline with a reason. The customer sees the decision under **My jobs**.
 
 ## Staff and replace
@@ -22,4 +22,4 @@
 2. Open **Pilot desk → Settlements** after closeout. Check rates, exceptions, and any flagged cancellations or attendance changes. Recalculate if prompted. Enter a reason for payout changes and finalize only after review.
 3. Record customer receipts and worker payouts after they have been made outside CrewLocal. Enter the amount, date, method and optional reference. Record a reversal with a reason if you entered the wrong payment, then enter the corrected record. The bill and each worker’s own payout appear in their own account.
 
-If the room fails to open or an action stays blocked, send the technical owner the job title, role, shift and exact error. Use a private channel for booking details and leave passwords and invite codes out of troubleshooting messages.
+If the room fails to open or an action stays blocked, send the technical owner the job title, role, shift and exact error. Use a private channel for booking details and leave passwords out of troubleshooting messages.

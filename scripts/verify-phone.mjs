@@ -20,7 +20,6 @@ const dbFile = join(temporary, 'pilot.sqlite');
 const backupFile = join(temporary, 'backup.sqlite');
 const restoredFile = join(temporary, 'restored.sqlite');
 const password = randomBytes(18).toString('hex');
-const invite = randomBytes(18).toString('hex');
 const host = '127.0.0.1';
 const desktop = process.env.CREWLOCAL_TEST_DESKTOP === '1';
 const socket = socketServer().listen(0, host);
@@ -106,7 +105,7 @@ async function submitPage(button, page) {
   if (await error.count()) throw new Error('The operator form reported an error: ' + await error.first().innerText());
 }
 
-async function account(name, role, { existing = false, invalid = false } = {}) {
+async function account(name, role, { existing = false } = {}) {
   const context = await browser.newContext({
     viewport: desktop ? { width: 1440, height: 900 } : { width: 360, height: 800 }, isMobile: !desktop, hasTouch: !desktop, deviceScaleFactor: desktop ? 1 : 2, ignoreHTTPSErrors: true,
   });
@@ -119,7 +118,6 @@ async function account(name, role, { existing = false, invalid = false } = {}) {
       await page.getByLabel('Email').fill(email);
       await page.getByLabel('Password', { exact: false }).first().fill(password);
       await page.getByLabel('Account type').selectOption(role);
-      await page.getByLabel('Pilot invite code').fill(invalid ? 'wrong-invite' : invite);
       await narrow(page);
       const [result] = await Promise.all([
         page.waitForResponse(response => response.url().endsWith('/api/account') && response.request().method() === 'POST'),
@@ -131,11 +129,6 @@ async function account(name, role, { existing = false, invalid = false } = {}) {
       if (error.includes('Too many attempts')) {
         await delay(10_300);
         continue;
-      }
-      if (invalid) {
-        assert.match(error, /valid pilot invite/i);
-        await context.close();
-        return;
       }
       assert.equal(new URL(page.url()).pathname, '/sign-in');
       break;
@@ -354,18 +347,18 @@ try {
   const secret = randomBytes(32).toString('hex');
   env = { ...process.env, PORT: String(appPort), NODE_ENV: 'production', BETTER_AUTH_URL: origin,
     BETTER_AUTH_SECRET: secret, CREWLOCAL_DB: dbFile, CREWLOCAL_PILOT_MODE: '1',
-    CREWLOCAL_PILOT_INVITE_CODE: invite, CREWLOCAL_OPERATOR_FEE_INR: '25.50', CREWLOCAL_DEPLOYMENT: 'pilot' };
+    CREWLOCAL_OPERATOR_FEE_INR: '25.50', CREWLOCAL_DEPLOYMENT: 'pilot' };
   if (remoteUrl) {
     env.CREWLOCAL_DATABASE_URL = remoteUrl;
     delete env.CREWLOCAL_DEPLOYMENT;
   }
   if (!remoteUrl) for (const [setting, value] of [
     ['BETTER_AUTH_SECRET', ''], ['BETTER_AUTH_URL', 'http://127.0.0.1'], ['CREWLOCAL_PILOT_MODE', '0'],
-    ['CREWLOCAL_PILOT_INVITE_CODE', ''], ['CREWLOCAL_DB', 'data/relative.sqlite'],
+    ['CREWLOCAL_DB', 'data/relative.sqlite'],
   ]) {
     const result = spawnSync(process.execPath, ['scripts/start-pilot.mjs'], { env: { ...env, [setting]: value }, encoding: 'utf8' });
     assert.equal(result.status, 1);
-    assert.doesNotMatch((result.stdout || '') + (result.stderr || ''), new RegExp(secret + '|' + invite));
+    assert.doesNotMatch((result.stdout || '') + (result.stderr || ''), new RegExp(secret));
   }
   run(process.execPath, remoteUrl ? ['scripts/database.mjs', 'migrate-hosted'] : ['scripts/database.mjs', 'migrate', '--pilot'], { env });
   await start();
@@ -376,7 +369,6 @@ try {
   run(process.execPath, ['scripts/create-operator.mjs', 'Phone Operator', 'phone.operator@example.test'], { env, input: password + '\n' });
   browser = await chromium.launch({ executablePath: process.env.CREWLOCAL_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   console.log('Local Next.js production pilot at ' + origin + ' (loopback TLS proxy; ' + (desktop ? '1440 × 900' : '360 × 800') + ' Chromium viewport).');
-  await account('Uninvited Worker', 'Worker', { invalid: true });
   const operator = await account('Phone Operator', 'Operator', { existing: true });
   const customer = await account('Phone Customer', 'Customer');
   const ravi = await account('Phone Ravi', 'Worker');
@@ -389,7 +381,7 @@ try {
   const health = await customer.context.request.get(origin + '/api/health');
   assert.deepEqual(await health.json(), { status: 'ok' });
   assert.match(health.headers()['cache-control'], /no-store/);
-  console.log('PASS clean database, CLI provisioning, HTTPS secure cookies, invite enforcement, operator access and minimal readiness');
+  console.log('PASS clean database, CLI provisioning, HTTPS secure cookies, public signup, operator access and minimal readiness');
 
   const delivery = 'Unload a Sakchi delivery';
   await post(customer, delivery, [{ starts: '2035-01-08T08:00', ends: '2035-01-08T11:00', roles: [{ pay: '600' }] }]);
@@ -429,7 +421,7 @@ try {
   } else await fillSlot(ravi, operator, delivery, 'Crew member');
   const deliveryRoom = await roomFromAlert(ravi, delivery);
   const deliveryJob = await finish(operator, customer, ravi, delivery, deliveryRoom);
-  console.log('PASS one-worker delivery from invite signup to approval, offer alert, private room, attendance and recorded settlement');
+  console.log('PASS one-worker delivery from signup to approval, offer alert, private room, attendance and recorded settlement');
 
   const event = 'Stage a two-shift Jamshedpur event';
   await post(customer, event, [
@@ -511,7 +503,7 @@ try {
     await visible(meera.page.getByText(conversation, { exact: true }));
     await customer.page.goto(origin + '/settlements/' + eventJob);
     await visible(customer.page.getByText('Reference Phone drill receipt'));
-    assert.doesNotMatch(logs, new RegExp(secret + '|' + invite + '|' + password));
+    assert.doesNotMatch(logs, new RegExp(secret + '|' + password));
     console.log('PASS restart and online backup restored into a separate SQLite database preserve bookings, original room links, chat and settlements');
   }
 } catch (error) {

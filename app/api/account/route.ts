@@ -1,5 +1,4 @@
 import { hostedSetupRequired } from '../../../lib/pilot-runtime.mjs';
-import { acceptsPilotInvite } from '../../../lib/pilot-config';
 import { authOrigin, getAuth, normalizeEmail } from '../../../lib/auth.mjs';
 import { formRedirect, privateJson, sameOrigin } from '../../../lib/forms';
 
@@ -21,7 +20,6 @@ export async function POST(request: Request) {
   if (signup && role !== 'Customer' && role !== 'Worker') {
     return failure('Choose Customer or Worker to create an account.');
   }
-  if (signup && !acceptsPilotInvite(field('invite'))) return failure('A valid pilot invite code is required.');
   if (signup && (!name || name.length > 100 || password.length < 12 || password.length > 128)) {
     return failure('Enter a name and a password between 12 and 128 characters.');
   }

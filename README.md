@@ -79,9 +79,10 @@ An attendance correction flags an unfinalized draft for recalculation. Recalcula
 
 Customers can open their own bill and receipt history from **My jobs**. Workers can open their own finalized payouts from **My applications**. Worker payment references and operator adjustment reasons stay in the operator settlement view.
 
-## Invite-only pilot
+## Pilot job review
 
-Set `CREWLOCAL_PILOT_MODE=1` and `CREWLOCAL_PILOT_INVITE_CODE` in `.env.local`, then restart CrewLocal. Use a strong, privately shared code. New Worker and Customer signups need that code. An unset code blocks those signups while pilot mode is on. Existing accounts can still sign in, and operators are still provisioned through the local CLI. Without pilot mode, new jobs publish immediately and public signup follows the normal local workflow.
+Set `CREWLOCAL_PILOT_MODE=1` to require operator approval before new jobs publish. Anyone can sign up as a Customer or Worker. Operator accounts are created through the CLI. Without pilot mode, new jobs publish immediately.
+
 
 - **Job review.** New pilot jobs enter **Pilot desk → Job review**. Approve to publish, or supply a reason to request changes or decline. The customer sees the result in **My jobs** and can revise and resubmit a returned job. Bookings that were already live remain approved.
 - **Cancellations.** Customers send requests from **My jobs**. In **Pilot desk → Cancellations**, review the affected workers, select one upcoming shift or all remaining upcoming shifts, and enter a reason. The app ends those holds and assignments, preserves their history, and alerts affected workers and the customer. In-progress and closed shifts stay intact. If no active shifts remain, authorized users can still read the original room. Cancelled shifts produce no automatic payout or cancellation fee. Review the cancellation explicitly before finalizing a settlement for shifts that ran. If no shift ran, CrewLocal does not create a bill.

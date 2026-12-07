@@ -133,7 +133,7 @@ async function verify() {
   await stop();
   await start();
   checkEmpty();
-  assert.match((await page('')).html, /Find local crews and shifts/);
+  assert.match((await page('')).html, /Find local crews.*and .*shifts/);
   assert.equal((await requestForm('action', '', 'post')).headers.get('location'), '/sign-in');
   console.log('PASS fresh migrations and restart leave users, jobs, applications, offers, rooms and sessions empty');
 
@@ -207,7 +207,7 @@ async function bookingChecks(db) {
   const signedOut = await requestForm('account', signoutAccount, 'sign-out');
   assert.equal(signedOut.headers.get('location'), '/sign-in');
   assert.match(signedOut.headers.getSetCookie().join(' '), /Max-Age=0/i);
-  assert.match((await page(signoutAccount)).html, /Find local crews and shifts/);
+  assert.match((await page(signoutAccount)).html, /Find local crews.*and .*shifts/);
   console.log('PASS public operator role rejected; email normalization and uniqueness, hashed passwords, CLI operator, sign-in, sign-out and empty states');
 
   async function checkPrivate(job) {

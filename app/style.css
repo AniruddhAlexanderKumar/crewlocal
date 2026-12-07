@@ -283,23 +283,7 @@ article[id], .role-group[id] { scroll-margin-top: 5rem; }
 
 .job-form-fields { display: grid; gap: 14px; border: 0; padding: 0; margin: 0; min-width: 0; }
 
-.welcome { display: grid; gap: 1.25rem; }
-.welcome h1, .welcome p { margin: 0; }
 .offer-summary { display: grid; gap: .75rem; }
 .offer-summary > div, .staffing-preview li small { display: grid; gap: .25rem; }
 .desk-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
 .desk-list li { padding-block: .65rem; border-bottom: 1px solid currentColor; }
-
-.landing {
-  display: grid;
-  gap: clamp(24px, 5vw, 48px);
-  width: min(100% - 32px, 1080px);
-  margin: 0 auto;
-  padding: clamp(16px, 6vh, 64px) 0 36px;
-}
-
-.landing .welcome {
-  max-width: 36rem;
-  margin: 0 auto;
-  width: 100%;
-}

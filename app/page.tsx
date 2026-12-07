@@ -1,4 +1,4 @@
-import { FluidType } from '../components/ui/fluid-type';
+import { Landing } from './landing';
 import { cancellationResponses, pendingCancellations } from '../lib/pilot';
 import { workerSettlementJobs } from '../lib/settlements';
 import Link from 'next/link';
@@ -70,17 +70,7 @@ function FeedFilters({ areas, area, category, date }: { areas: string[]; area: s
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const account = await activeAccount();
-  if (!account) return <main className="landing">
-    <FluidType lines={['CrewLocal']} colors={['#5531ba', '#a98bff', '#9345bf', '#ffb16e']} outline="rgba(237,224,255,0.8)" />
-    <section className="welcome">
-      <h1>Find local crews and shifts in Jamshedpur</h1>
-      <p>Post a job or apply for a shift. The local operator reviews jobs and coordinates crews. Once the crew is ready, reporting details are shared in a private job room.</p>
-      <div className="responses">
-        <Link href="/sign-in" className="button primary">Sign in</Link>
-        <Link href="/sign-up" className="button secondary">Create an account</Link>
-      </div>
-    </section>
-  </main>;
+  if (!account) return <Landing />;
   const query = await searchParams;
   const param = (name: string) => typeof query[name] === 'string' ? query[name] : '';
   const [view, filter, error, area, category, date] = ['view', 'filter', 'error', 'area', 'category', 'date'].map(param);

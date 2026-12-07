@@ -1,0 +1,63 @@
+.crew-landing {
+  min-height: 100dvh;
+  background: #000;
+  color: #eee;
+  font-family: Geist, Inter, system-ui, sans-serif;
+}
+
+.crew-landing a { color: inherit; }
+.crew-landing a:focus-visible { outline: 2px solid #eee; outline-offset: 5px; }
+.landing-track { width: min(100% - 80px, 1280px); margin-inline: auto; }
+.crew-landing main { padding: 0; }
+.landing-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+.landing-brand { display: inline-flex; gap: 9px; align-items: center; font: 400 26px Georgia, serif; letter-spacing: -.045em; }
+.landing-nav nav, .landing-actions { display: flex; align-items: center; gap: 12px; }
+.landing-nav-guide, .landing-nav nav, .landing-actions, .landing-footer { font-size: 14px; }
+.landing-ghost, .landing-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 9px 15px; font-weight: 600; }
+.landing-ghost { border: 1px solid #606060; border-radius: 10px; }
+.landing-ghost:hover { background: #191919; }
+.crew-landing .landing-pill { color: #050505; background: #eee; border-radius: 999px; }
+.crew-landing .landing-pill:hover { background: #bfbfbf; }
+
+.landing-hero { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; min-height: 530px; padding-block: 40px 54px; }
+.landing-location { color: #b4b4b4; font-size: 11px; font-weight: 600; letter-spacing: .16em; }
+.landing-hero h1, .landing-process h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.06em; }
+.landing-hero h1 { margin: 20px 0; font-size: clamp(52px, 6.4vw, 96px); line-height: .96; }
+.landing-hero-copy > p:not(.landing-location), .landing-steps p { color: #b4b4b4; line-height: 1.55; }
+.landing-hero-copy > p:not(.landing-location) { max-width: 34ch; font-size: 17px; }
+.landing-actions { gap: 24px; margin-top: 28px; flex-wrap: wrap; }
+.landing-actions > a:not(.landing-pill) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.landing-actions > a:not(.landing-pill):hover, .landing-nav-guide:hover, .landing-footer a:hover { text-decoration: underline; }
+
+.landing-gallery { position: relative; width: 100%; aspect-ratio: 1.28; }
+.landing-photo { position: absolute; overflow: hidden; border-radius: 24px; background: #191919; }
+.landing-photo img { object-fit: cover; }
+.landing-photo-loading { top: 3%; left: 0; width: 48%; height: 84%; transform: rotate(-5deg); }
+.landing-photo-event { right: 1%; top: 0; width: 49%; height: 66%; transform: rotate(5deg); }
+.landing-photo-worker { bottom: 0; right: 12%; width: 34%; height: 56%; transform: rotate(-4deg); border: 4px solid #000; }
+
+.landing-process { padding-block: 32px 56px; scroll-margin-top: 16px; }
+.landing-process h2 { font-size: clamp(36px, 4.5vw, 62px); margin: 0 0 24px; }
+.landing-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.landing-steps article { background: #191919; border: 1px solid #606060; border-radius: 24px; padding: 24px; }
+.landing-steps h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: -.017em; }
+.landing-steps p { margin: 0; font-size: 15px; }
+.landing-signature .fluid-type { background: #191919; min-height: clamp(132px, 20vw, 230px); color: #eee; }
+.landing-footer { display: flex; justify-content: space-between; padding-block: 30px; color: #b4b4b4; }
+
+@media (max-width: 760px) {
+  .landing-track { width: calc(100% - 36px); }
+  .landing-nav-guide { display: none; }
+  .landing-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; min-height: 0; padding-block: 36px 20px; }
+  .landing-hero h1 { font-size: clamp(45px, 11vw, 72px); }
+  .landing-desktop-break { display: none; }
+  .landing-gallery { width: calc(100% - 12px); max-width: 510px; justify-self: center; }
+  .landing-steps { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 380px) {
+  .landing-nav nav { gap: 5px; }
+  .landing-nav nav a { padding-inline: 9px; }
+  .landing-brand { font-size: 22px; gap: 4px; }
+  .landing-brand svg { width: 17px; }
+}

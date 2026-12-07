@@ -1,3 +1,4 @@
+import { getTranslator } from '../lib/language-server';
 import { Landing } from './landing';
 import { cancellationResponses, pendingCancellations } from '../lib/pilot';
 import { workerSettlementJobs } from '../lib/settlements';
@@ -71,6 +72,7 @@ function FeedFilters({ areas, area, category, date }: { areas: string[]; area: s
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const account = await activeAccount();
   if (!account) return <Landing />;
+  const t = await getTranslator();
   const query = await searchParams;
   const param = (name: string) => typeof query[name] === 'string' ? query[name] : '';
   const [view, filter, error, area, category, date] = ['view', 'filter', 'error', 'area', 'category', 'date'].map(param);
@@ -107,7 +109,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     if (filter === 'ready') return crewReady(job);
     return true;
   });
-  const title = rooms ? 'Job rooms' : myApplications ? 'My applications' : customer ? 'My jobs' : worker ? 'Find local shifts' : 'Staffing desk';
+  const title = t(rooms ? 'Job rooms' : myApplications ? 'My applications' : customer ? 'My jobs' : worker ? 'Browse jobs' : 'Staffing desk');
 
   return <Shell account={account} current={rooms ? 'rooms' : myApplications ? 'applications' : 'jobs'}>
     {customer && param('saved') === '1' && <p className="notice" role="status">Job saved. Follow its status in My jobs.</p>}
@@ -118,7 +120,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <div className="hero-content"><p className="hero-kicker"><span /> JAMSHEDPUR WORKSPACE</p>
         <h1>{customer ? 'Your staffing dashboard' : worker ? 'Find your next shift' : 'Manage job staffing'}</h1>
         <p>{customer ? 'Post jobs and track your crew from interest to confirmation.' : worker ? 'Browse local jobs, express interest and respond to offers.' : 'Review applicants, offer slots and get crews ready for their shifts.'}</p>
-        {customer && <Link href="/post" className="button hero-button"><Plus size={19} />Post a job</Link>}
+        {customer && <Link href="/post" className="button hero-button"><Plus size={19} /> {t('Post a job')}</Link>}
       </div>
       <div className="hero-art" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="art-icon"><UsersRound size={51} strokeWidth={1.5}/></div><span className="art-spark">✦</span><span className="art-dot" /></div>
     </section>}

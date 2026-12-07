@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-export function NotificationLink({ initialUnread, selected }: { initialUnread: number; selected: boolean }) {
+export function NotificationLink({ initialUnread, selected, label }: { initialUnread: number; selected: boolean; label: string }) {
   const [unread, setUnread] = useState(initialUnread);
   const router = useRouter();
   const pathname = usePathname();
@@ -37,7 +37,7 @@ export function NotificationLink({ initialUnread, selected }: { initialUnread: n
     };
   }, [initialUnread, pathname, router]);
   return <Link href="/notifications" prefetch={false} aria-current={selected ? 'page' : undefined}
-    aria-label={unread ? 'Notifications, ' + unread + ' unread' : 'Notifications'}>
-    <Bell size={18} />Notifications{unread > 0 && <span className="notification-count">{unread}</span>}
+    aria-label={unread ? label + ' (' + unread + ')' : label}>
+    <Bell size={18} />{label}{unread > 0 && <span className="notification-count">{unread}</span>}
   </Link>;
 }

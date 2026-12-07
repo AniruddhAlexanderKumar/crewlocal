@@ -98,7 +98,7 @@ function sessionCookie(response) {
 }
 
 async function page(cookie, path = '/') {
-  const response = await fetch(base + path, { headers: { cookie }, redirect: 'manual' });
+  const response = await fetch(base + path, { headers: { cookie: [cookie, 'crewlocal-language=en'].filter(Boolean).join('; ') }, redirect: 'manual' });
   return { status: response.status, location: response.headers.get('location'), html: (await response.text()).replaceAll('<!-- -->', '') };
 }
 
@@ -133,6 +133,9 @@ async function verify() {
   await stop();
   await start();
   checkEmpty();
+  const firstVisit = await (await fetch(base + '/')).text();
+  assert.match(firstVisit, /<h1>Choose your language<\/h1>/);
+  assert.doesNotMatch(firstVisit, /class="crew-landing"/);
   assert.match((await page('')).html, /Find local crews.*and .*shifts/);
   assert.equal((await requestForm('action', '', 'post')).headers.get('location'), '/sign-in');
   console.log('PASS fresh migrations and restart leave users, jobs, applications, offers, rooms and sessions empty');
@@ -290,7 +293,7 @@ async function bookingChecks(db) {
   const [soloOffer] = alerts(solo, 'offer');
   assert.equal(alerts(solo, 'offer').length, 1);
   assert.equal(soloOffer.recipient, raviId);
-  assert.match((await page(ravi, '/notifications')).html, /Notifications, 1 unread.*Shift offer.*Offer received/);
+  assert.match((await page(ravi, '/notifications')).html, /Notifications \(1\).*Shift offer.*Offer received/);
   assert.equal((await openAlert(ravi, soloOffer.id)).location, '/?view=applications#assignment-' + soloOffer.requirement);
   assert.match((await page(ravi, '/?view=applications')).html, new RegExp('id="assignment-' + soloOffer.requirement + '"'));
   assert.equal((await openAlert(meera, soloOffer.id)).status, 404);
@@ -473,9 +476,9 @@ async function bookingChecks(db) {
     await submit(operator, 'offer', { job, requirement, worker: member.id });
   };
   const staffingPage = await page(customer, '/post');
-  assert.match(staffingPage.html, /Estimated cost.*Operator fee.*25\.50.*Estimated total/);
+  assert.match(staffingPage.html, /Enter headcount and pay to see the estimated total/);
   assert.match(staffingPage.html, /Add roles or shifts/);
-  assert.match(staffingPage.html, /Staffing breakdown/);
+  assert.doesNotMatch(staffingPage.html, /<summary>Staffing breakdown</);
 
   const singleShift = await advancedPost('Loading assignment', [
     segment('Morning', '2031-02-01', '08:00', '11:00', role('Loader', 6, '700.00', 'Moving crates'), role('Supervisor', 2, '950.00')),

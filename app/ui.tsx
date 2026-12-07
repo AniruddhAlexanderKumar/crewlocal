@@ -1,3 +1,4 @@
+import { getTranslator } from '../lib/language-server';
 import { formatInr } from '../lib/money';
 import { unreadCount } from '../lib/coordination';
 import { NotificationLink } from './notification-link';
@@ -12,7 +13,8 @@ export function Brand() {
   return <Link href="/" className="brand"><span className="brand-mark"><Layers3 size={23} /></span><span>Crew<span>Local</span><small>JAMSHEDPUR</small></span></Link>;
 }
 
-export function Shell({ account, current, children }: { account: Account; current: string; children: React.ReactNode }) {
+export async function Shell({ account, current, children }: { account: Account; current: string; children: React.ReactNode }) {
+  const t = await getTranslator();
   const worker = account.role === 'Worker';
   const unread = unreadCount(account);
   return <div className="shell">
@@ -20,23 +22,23 @@ export function Shell({ account, current, children }: { account: Account; curren
       <Brand />
       <nav aria-label="Workspace">
         <p className="nav-label">WORKSPACE</p>
-        {account.role === 'Operator' && <Link href="/pilot" aria-current={current === 'pilot' ? 'page' : undefined}>Pilot desk</Link>}
-        <Link href="/" aria-current={current === 'jobs' ? 'page' : undefined}><BriefcaseBusiness size={18} />{worker ? 'Browse jobs' : account.role === 'Operator' ? 'Staffing desk' : 'My jobs'}</Link>
-        {worker && <Link href="/?view=applications" aria-current={current === 'applications' ? 'page' : undefined}><PanelsTopLeft size={18} />My applications</Link>}
-        {account.role === 'Customer' && <Link href="/post" aria-current={current === 'post' ? 'page' : undefined}><Plus size={18} />Post a job</Link>}
-        <Link href="/?view=rooms" aria-current={current === 'rooms' ? 'page' : undefined}><LockKeyhole size={17} />Job rooms</Link>
-        {worker && <Link href="/profile" aria-current={current === 'profile' ? 'page' : undefined}><UserRound size={18} />My profile</Link>}
-        {account.role !== 'Operator' && <Link href="/issues" aria-current={current === 'issues' ? 'page' : undefined}>My issues</Link>}
-        <NotificationLink key={unread} initialUnread={unread} selected={current === 'notifications'} />
+        {account.role === 'Operator' && <Link href="/pilot" aria-current={current === 'pilot' ? 'page' : undefined}>{t('Pilot desk')}</Link>}
+        <Link href="/" aria-current={current === 'jobs' ? 'page' : undefined}><BriefcaseBusiness size={18} />{t(worker ? 'Browse jobs' : account.role === 'Operator' ? 'Staffing desk' : 'My jobs')}</Link>
+        {worker && <Link href="/?view=applications" aria-current={current === 'applications' ? 'page' : undefined}><PanelsTopLeft size={18} />{t('My applications')}</Link>}
+        {account.role === 'Customer' && <Link href="/post" aria-current={current === 'post' ? 'page' : undefined}><Plus size={18} />{t('Post a job')}</Link>}
+        <Link href="/?view=rooms" aria-current={current === 'rooms' ? 'page' : undefined}><LockKeyhole size={17} />{t('Job rooms')}</Link>
+        {worker && <Link href="/profile" aria-current={current === 'profile' ? 'page' : undefined}><UserRound size={18} />{t('My profile')}</Link>}
+        {account.role !== 'Operator' && <Link href="/issues" aria-current={current === 'issues' ? 'page' : undefined}>{t('My issues')}</Link>}
+        <NotificationLink key={unread} label={t("Notifications")} initialUnread={unread} selected={current === 'notifications'} />
       </nav>
     </aside>
     <div className="workspace">
       <header className="topbar">
         <div className="location"><MapPin size={16} /> Jamshedpur, Jharkhand</div>
         <div className="account-menu">
-          <span><strong>{account.name}</strong><small>{account.role}</small></span>
+          <span><strong>{account.name}</strong><small>{t(account.role)}</small></span>
           <form method="post" action="/api/account">
-            <button className="button secondary" name="action" value="sign-out">Sign out</button>
+            <button className="button secondary" name="action" value="sign-out">{t('Sign out')}</button>
           </form>
         </div>
       </header>

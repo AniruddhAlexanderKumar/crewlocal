@@ -1,3 +1,5 @@
+import { landingIntro, translate } from '../lib/languages';
+import { getLanguage } from '../lib/language-server';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Layers3 } from 'lucide-react';
@@ -12,25 +14,28 @@ const steps = [
   ['Get the crew together', 'Confirmed crews get a private job room for reporting details and updates.'],
 ];
 
-export function Landing() {
+export async function Landing() {
+  const language = await getLanguage() ?? 'en';
+  const t = (label: string) => translate(language, label);
+  const intro = landingIntro(language);
   return <div className="crew-landing">
     <header className="landing-nav landing-track">
       <Link className="landing-brand" href="/"><Layers3 size={24} aria-hidden="true" />CrewLocal</Link>
-      <a className="landing-nav-guide" href="#how-it-works">How it works</a>
+      <a className="landing-nav-guide" href="#how-it-works">{t('How it works')}</a>
       <nav aria-label="Account">
-        <Link className="landing-ghost" href="/sign-in">Sign in</Link>
-        <Link className="landing-pill" href="/sign-up">Get started <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        <Link className="landing-ghost" href="/sign-in">{t('Sign in')}</Link>
+        <Link className="landing-pill" href="/sign-up">{t('Create an account')} <ArrowUpRight size={15} aria-hidden="true" /></Link>
       </nav>
     </header>
     <main className="landing-track">
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-copy">
           <p className="landing-location">JAMSHEDPUR, JHARKHAND</p>
-          <h1 id="landing-title">Find local crews <br className="landing-desktop-break" />and <em>shifts.</em></h1>
-          <p>Find people for your next job or pick up a shift close to home.</p>
+          <h1 id="landing-title">{intro?.[0] ?? <>Find local crews <br className="landing-desktop-break" />and <em>shifts.</em></>}</h1>
+          <p>{intro?.[1] ?? 'Find people for your next job or pick up a shift close to home.'}</p>
           <div className="landing-actions">
-            <Link className="landing-pill" href="/sign-up">Create an account <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <a href="#how-it-works">How it works <ArrowDown size={15} aria-hidden="true" /></a>
+            <Link className="landing-pill" href="/sign-up">{t('Create an account')} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <a href="#how-it-works">{t('How it works')} <ArrowDown size={15} aria-hidden="true" /></a>
           </div>
         </div>
         <div className="landing-gallery" aria-label="Scenes from local shift work">
@@ -49,7 +54,7 @@ export function Landing() {
         <h2>From a job to <em>a crew.</em></h2>
         <div className="landing-steps">
           {steps.map(([title, description]) => <article key={title}>
-            <h3>{title}</h3><p>{description}</p>
+            <h3>{t(title)}</h3><p>{description}</p>
           </article>)}
         </div>
       </section>
@@ -57,6 +62,6 @@ export function Landing() {
         <FluidType lines={['CrewLocal']} colors={monochrome} outline="rgba(238,238,238,0.8)" />
       </div>
     </main>
-    <footer className="landing-footer landing-track"><span>CrewLocal · Jamshedpur</span><Link href="/sign-in">Sign in</Link></footer>
+    <footer className="landing-footer landing-track"><span>CrewLocal · Jamshedpur</span><Link href="/sign-in">{t('Sign in')}</Link></footer>
   </div>;
 }

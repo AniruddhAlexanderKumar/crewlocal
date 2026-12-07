@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
 import DepotOrderButton from '../../components/ui/depot-order-button';
 
@@ -9,6 +9,11 @@ export function JobForm({ children, submitLabel }: { children: ReactNode; submit
   const [pending, setPending] = useState(false);
   const [destination, setDestination] = useState('');
   const submitting = useRef(false);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,7 +43,7 @@ export function JobForm({ children, submitLabel }: { children: ReactNode; submit
   }
 
   return <form method="post" action="/api/action" className="job-form" onSubmit={submit} aria-busy={pending}>
-    {error && <p className="alert" role="alert">{error}</p>}
+    {error && <p className="alert" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}
     <fieldset className="job-form-fields" disabled={pending || !!destination}>{children}</fieldset>
     <DepotOrderButton label={submitLabel} pending={pending} saved={!!destination}
       onAnimationEnd={() => window.location.assign(destination)} />

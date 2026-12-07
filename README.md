@@ -130,3 +130,7 @@ CrewLocal uses TypeScript with shared styles in `app/style.css`. The Depot job s
 If you adopt Tailwind for future components, install `tailwindcss`, `@tailwindcss/postcss`, and `postcss`. Configure the Tailwind PostCSS plugin, add `@import "tailwindcss";` to your global stylesheet, then run `npx shadcn@latest init`. Review the generated styling and choose `components/ui` for shared UI.
 
 The signed-out homepage uses the FluidType WebGL wordmark in `components/ui`. It uses inline shaders and system fonts. The CrewLocal name stays visible as ordinary text when WebGL is unavailable or reduced motion is enabled.
+
+### Language selection
+
+CrewLocal asks for a language on the first visit and remembers it in a browser cookie. Use the globe button to change it. Hindi, Bengali, Odia, Urdu, Punjabi, Bhojpuri, Maithili, and Magahi cover the landing intro, shared navigation, and common account and job labels. Untranslated messages use English. Ho, Mundari, Nagpuri (Sadri), Khortha, and Kurmali are selectable with an English fallback until their translation catalogs are available.

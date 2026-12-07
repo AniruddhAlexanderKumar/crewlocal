@@ -109,6 +109,7 @@ async function account(name, role, { existing = false } = {}) {
   const context = await browser.newContext({
     viewport: desktop ? { width: 1440, height: 900 } : { width: 360, height: 800 }, isMobile: !desktop, hasTouch: !desktop, deviceScaleFactor: desktop ? 1 : 2, ignoreHTTPSErrors: true,
   });
+  await context.addCookies([{ name: 'crewlocal-language', value: 'en', url: origin }]);
   const page = await context.newPage();
   const email = name.toLowerCase().replaceAll(' ', '.') + '@example.test';
   if (!existing) {
@@ -121,7 +122,7 @@ async function account(name, role, { existing = false } = {}) {
       await narrow(page);
       const [result] = await Promise.all([
         page.waitForResponse(response => response.url().endsWith('/api/account') && response.request().method() === 'POST'),
-        page.getByRole('button', { name: 'Create account' }).click(),
+        page.getByRole('button', { name: 'Create an account' }).click(),
       ]);
       assert.equal(result.status(), 303, 'Signup POST should redirect');
       await page.waitForURL(url => url.pathname === '/sign-in' || url.searchParams.has('error'));
@@ -163,7 +164,7 @@ async function post(customer, title, shifts) {
   await page.getByLabel('Job title').fill(title);
   await page.getByLabel('Description', { exact: true }).fill('Pilot phone verification for ' + title);
   await page.getByLabel('Area in Jamshedpur').fill('Sakchi');
-  const shiftBoxes = page.locator('fieldset.staffing-box');
+  const shiftBoxes = page.locator('#staffing-editor > fieldset');
   if (shifts.length > 1 || shifts[0].roles.length > 1) await page.getByRole('button', { name: 'Add roles or shifts' }).click();
   for (const [index, item] of shifts.entries()) {
     if (index) await page.getByRole('button', { name: 'Add another shift' }).click();
@@ -375,6 +376,38 @@ try {
   run(process.execPath, ['scripts/create-operator.mjs', 'Phone Operator', 'phone.operator@example.test'], { env, input: password + '\n' });
   browser = await chromium.launch({ executablePath: process.env.CREWLOCAL_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   console.log('Local Next.js production pilot at ' + origin + ' (loopback TLS proxy; ' + (desktop ? '1440 × 900' : '360 × 800') + ' Chromium viewport).');
+  const languageContext = await browser.newContext({ viewport: { width: 360, height: 800 }, ignoreHTTPSErrors: true });
+  const languagePage = await languageContext.newPage();
+  await languagePage.goto(origin);
+  await visible(languagePage.getByRole('heading', { name: 'Choose your language' }));
+  assert.equal(await languagePage.locator('.crew-landing').count(), 0);
+  await languagePage.getByRole('radio', { name: 'English', exact: true }).check();
+  await languagePage.getByRole('button', { name: 'Continue' }).click();
+  await visible(languagePage.getByRole('heading', { name: /Find local crews/ }));
+  await languageContext.clearCookies();
+  await languagePage.goto(origin + '/sign-up');
+  const entry = languagePage.locator('.language-entry');
+  await visible(entry);
+  assert.equal(await entry.getByRole('radio').count(), 14);
+  assert.equal(await languagePage.locator('.auth-screen').count(), 0);
+  const picker = languagePage.getByRole('dialog', { name: 'Choose your language' });
+  await entry.getByRole('radio', { name: /Bengali/ }).check();
+  await entry.getByRole('button', { name: 'Continue' }).click();
+  await visible(languagePage.getByRole('heading', { name: 'অ্যাকাউন্ট খুলুন' }));
+  assert.equal(new URL(languagePage.url()).pathname, '/sign-up');
+  assert.equal(await languagePage.locator('html').getAttribute('lang'), 'bn');
+  await narrow(languagePage);
+  await languagePage.goto(origin + '/sign-in');
+  assert.equal(await picker.isVisible(), false);
+  await languagePage.getByRole('button', { name: 'ভাষা' }).click();
+  await picker.getByRole('radio', { name: /Urdu/ }).check();
+  await picker.getByRole('button', { name: 'Continue' }).click();
+  await visible(languagePage.getByRole('heading', { name: 'سائن اِن کریں' }));
+  assert.equal(await languagePage.locator('html').getAttribute('dir'), 'rtl');
+  await narrow(languagePage);
+  await languageContext.close();
+  console.log('PASS language picker covers deep links, remembers the choice, and supports Urdu direction');
+
   const operator = await account('Phone Operator', 'Operator', { existing: true });
   const customer = await account('Phone Customer', 'Customer');
   const ravi = await account('Phone Ravi', 'Worker');

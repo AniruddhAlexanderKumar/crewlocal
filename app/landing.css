@@ -61,3 +61,6 @@
   .landing-brand { font-size: 22px; gap: 4px; }
   .landing-brand svg { width: 17px; }
 }
+
+.landing-nav nav { justify-content: flex-end; flex-wrap: wrap; }
+.landing-brand { flex-shrink: 0; }

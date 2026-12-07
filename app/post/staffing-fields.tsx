@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { estimatePaise, formatInr, parseInr } from '../../lib/money';
 import { defaultRole, defaultShift, shiftLabel, type RoleInput, type ShiftInput } from '../../lib/staffing';
 
@@ -18,9 +18,8 @@ const firstShift: DraftShift = {
   key: 'first', name: defaultShift, starts: '', ends: '', roles: [roleDraft('first', defaultRole)],
 };
 
-export function StaffingFields({ fee, initial }: { fee: number; initial?: DraftShift[] }) {
+export function StaffingFields({ fee, initial, shiftAndPayLabel }: { fee: number; initial?: DraftShift[]; shiftAndPayLabel: string }) {
   const [expanded, setExpanded] = useState(!!initial && (initial.length > 1 || initial.some(shift => shift.roles.length > 1 || shift.name !== defaultShift || shift.roles[0].name !== defaultRole)));
-  const editor = useRef<HTMLDivElement>(null);
   const [shifts, setShifts] = useState<DraftShift[]>(initial ?? [firstShift]);
   const updateShift = (key: string, update: (shift: DraftShift) => DraftShift) => {
     setShifts(current => current.map(shift => shift.key === key ? update(shift) : shift));
@@ -34,22 +33,9 @@ export function StaffingFields({ fee, initial }: { fee: number; initial?: DraftS
 
   return <div className="staffing-fields">
     <input type="hidden" name="quotedFee" value={fee} />
-    <button type="button" className="button secondary" aria-expanded={expanded} aria-controls="staffing-editor"
-      onClick={() => {
-        if (expanded && !simple) {
-          const invalid = editor.current?.querySelector<HTMLInputElement>('input:invalid');
-          if (invalid) {
-            invalid.reportValidity();
-            return;
-          }
-        }
-        setExpanded(!expanded);
-      }}>
-      {expanded ? 'Hide additional staffing details' : 'Add roles or shifts'}
-    </button>
-    <div id="staffing-editor" ref={editor} className="staffing-fields">
-      {shifts.map((shift, index) => <fieldset className="staffing-box" key={shift.key} hidden={!expanded && index > 0}>
-        <legend>{shift.name.trim() || shiftLabel(index)}</legend>
+    <div id="staffing-editor" className="staffing-fields">
+      {shifts.map((shift, index) => <fieldset className={expanded ? "staffing-box" : "post-section post-section-fields"} key={shift.key}>
+        <legend>{expanded ? shift.name.trim() || shiftLabel(index) : shiftAndPayLabel}</legend>
         {expanded && <label>Shift name (optional)<input placeholder={shiftLabel(index)} maxLength={80} value={shift.name}
           onChange={event => updateShift(shift.key, current => ({ ...current, name: event.target.value }))} /></label>}
         <div className="form-row">
@@ -63,7 +49,7 @@ export function StaffingFields({ fee, initial }: { fee: number; initial?: DraftS
           const updateRole = (field: keyof RoleInput, value: string) => updateShift(shift.key, current => ({
             ...current, roles: current.roles.map(item => item.key === role.key ? { ...item, [field]: value } : item),
           }));
-          return <div className="staffing-fields" key={role.key} hidden={!expanded && roleIndex > 0}>
+          return <div className="staffing-fields" key={role.key}>
             {expanded && <label>Role name<input required maxLength={80} value={role.name}
               onChange={event => updateRole('name', event.target.value)} /></label>}
             <div className="form-row">
@@ -72,9 +58,9 @@ export function StaffingFields({ fee, initial }: { fee: number; initial?: DraftS
               <label>Pay per worker (INR)<input type="number" name={primary ? 'pay' : undefined} required min="0.01" step="0.01"
                 inputMode="decimal" placeholder="e.g. 600" value={role.pay} onChange={event => updateRole('pay', event.target.value)} /></label>
             </div>
-            <details className="withdrawal" open={expanded || !!initial?.[index]?.roles[roleIndex]?.skills}>
-              <summary>Add skill requirements</summary>
-              <label>Skill requirements (optional)<input name={primary ? 'skillRequirements' : undefined} maxLength={300}
+            <details className="post-options" open={!!initial?.[index]?.roles[roleIndex]?.skills}>
+              <summary>Skills (optional)</summary>
+              <label>Skill requirements<input name={primary ? 'skillRequirements' : undefined} maxLength={300}
                 value={role.skills} onChange={event => updateRole('skills', event.target.value)} /></label>
             </details>
             {expanded && shift.roles.length > 1 && <button type="button" className="button secondary"
@@ -97,18 +83,20 @@ export function StaffingFields({ fee, initial }: { fee: number; initial?: DraftS
         setShifts(current => [...current, shift]);
       }}>Add another shift</button>}
     </div>
+    {(simple || !expanded) && <button type="button" className="button secondary"
+      aria-expanded={expanded} aria-controls="staffing-editor" onClick={() => setExpanded(!expanded)}>
+      {expanded ? 'Use simple form' : 'Add roles or shifts'}
+    </button>}
     <div className="staffing-preview">
-      <strong>Staffing breakdown</strong>
-      <ul>{shifts.map((shift, index) => <li key={shift.key}>{shift.name.trim() || shiftLabel(index)} · {shift.roles.map(role =>
-        (role.needed || '0') + ' ' + (role.name || 'unnamed role')).join(' and ')}{shift.starts && shift.ends && <small>{previewTime(shift.starts)} – {previewTime(shift.ends)} IST</small>}</li>)}</ul>
-    </div>
-    <div className="staffing-preview" aria-live="polite">
-      <strong>Estimated cost (INR)</strong>
-      <dl className="money-totals">
-        <div><dt>Planned worker pay</dt><dd>{estimate ? formatInr(estimate.labour) : '—'}</dd></div>
-        <div><dt>Operator fee</dt><dd>{formatInr(fee)}</dd></div>
-        <div><dt>Estimated total</dt><dd>{estimate ? formatInr(estimate.total) : '—'}</dd></div>
-      </dl>
+      {estimate ? <>
+        <div className="post-estimate"><strong>Estimated total</strong><strong>{formatInr(estimate.total)}</strong></div>
+        {fee > 0 && <p>{formatInr(estimate.labour)} worker pay + {formatInr(fee)} operator fee</p>}
+      </> : <p>Enter headcount and pay to see the estimated total.</p>}
+      {!simple && <details className="post-options">
+        <summary>Staffing breakdown</summary>
+        <ul>{shifts.map((shift, index) => <li key={shift.key}>{shift.name.trim() || shiftLabel(index)} · {shift.roles.map(role =>
+          (role.needed || '0') + ' ' + (role.name || 'unnamed role')).join(' and ')}{shift.starts && shift.ends && <small>{previewTime(shift.starts)} – {previewTime(shift.ends)} IST</small>}</li>)}</ul>
+      </details>}
     </div>
     {!simple && <input type="hidden" name="staffing" value={JSON.stringify(shifts)} />}
   </div>;

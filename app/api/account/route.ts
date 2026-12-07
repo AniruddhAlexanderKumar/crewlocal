@@ -1,9 +1,9 @@
-import { acceptsPilotInvite } from '../../../lib/pilot-config';
+import { hostedSetupRequired } from '../../../lib/pilot-runtime.mjs';
 import { authOrigin, getAuth, normalizeEmail } from '../../../lib/auth.mjs';
 import { formRedirect, privateJson, sameOrigin } from '../../../lib/forms';
 
 export async function POST(request: Request) {
-  if (process.env.CREWLOCAL_VERCEL_MODE === '1') return privateJson({ error: 'CrewLocal is awaiting server setup.' }, 503);
+  if (hostedSetupRequired()) return privateJson({ error: 'CrewLocal is awaiting server setup.' }, 503);
   if (!sameOrigin(request)) return new Response('Cross-origin submission', { status: 403 });
   const form = await request.formData();
   const field = (key: string) => String(form.get(key) ?? '');
@@ -20,7 +20,6 @@ export async function POST(request: Request) {
   if (signup && role !== 'Customer' && role !== 'Worker') {
     return failure('Choose Customer or Worker to create an account.');
   }
-  if (signup && !acceptsPilotInvite(field('invite'))) return failure('A valid pilot invite code is required.');
   if (signup && (!name || name.length > 100 || password.length < 12 || password.length > 128)) {
     return failure('Enter a name and a password between 12 and 128 characters.');
   }
@@ -33,17 +32,22 @@ export async function POST(request: Request) {
   if (cookie) headers.set('cookie', cookie);
   const path = signup ? 'sign-up/email' : signout ? 'sign-out' : 'sign-in/email';
   // Better Auth routes are called internally so the public form controls all accepted inputs.
-  const result = await getAuth().handler(new Request(authOrigin() + '/api/auth/' + path, {
+  const result = await Promise.resolve().then(() => getAuth().handler(new Request(authOrigin() + '/api/auth/' + path, {
     method: 'POST',
     headers,
     body: JSON.stringify(signup ? { name, email, password, role } : signout ? {} : { email, password }),
-  }));
+  }))).catch(error => {
+    if (process.env.CREWLOCAL_VERCEL_MODE === '1') return null;
+    throw error;
+  });
+  if (!result) return privateJson({ error: 'CrewLocal is temporarily unavailable. Ask the pilot owner to check the deployment.' }, 503);
   if (!result.ok) {
     if (result.status === 429) return failure('Too many attempts. Wait a moment and try again.');
     if (signout) return new Response('Could not sign out. Please retry.', { status: 500 });
     return failure(signup ? 'Could not create your account. Check your email or sign in if you already have an account.' : 'Email or password is incorrect.');
   }
-  const response = formRedirect(signup ? '/sign-in?created=1' : signout ? '/sign-in' : '/');
+  const signedIn = !signup && !signout ? await result.json() : null;
+  const response = formRedirect(signup ? '/sign-in?created=1' : signout ? '/sign-in' : signedIn?.user?.role === 'Operator' ? '/pilot' : '/');
   for (const cookie of result.headers.getSetCookie()) response.headers.append('Set-Cookie', cookie);
   return response;
 }

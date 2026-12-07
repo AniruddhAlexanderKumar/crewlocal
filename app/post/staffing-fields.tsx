@@ -7,6 +7,13 @@ import { defaultRole, defaultShift, shiftLabel, type RoleInput, type ShiftInput 
 type DraftRole = RoleInput & { key: string };
 type DraftShift = Omit<ShiftInput, 'roles'> & { key: string; roles: DraftRole[] };
 const roleDraft = (key: string, name = ''): DraftRole => ({ key, name, needed: '1', pay: '', skills: '' });
+function previewTime(value: string) {
+  const parsed = new Date(value + ':00+05:30');
+  return Number.isNaN(parsed.getTime()) ? '' : new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata',
+  }).format(parsed);
+}
+
 const firstShift: DraftShift = {
   key: 'first', name: defaultShift, starts: '', ends: '', roles: [roleDraft('first', defaultRole)],
 };
@@ -65,8 +72,11 @@ export function StaffingFields({ fee, initial }: { fee: number; initial?: DraftS
               <label>Pay per worker (INR)<input type="number" name={primary ? 'pay' : undefined} required min="0.01" step="0.01"
                 inputMode="decimal" placeholder="e.g. 600" value={role.pay} onChange={event => updateRole('pay', event.target.value)} /></label>
             </div>
-            <label>Skill requirements (optional)<input name={primary ? 'skillRequirements' : undefined} maxLength={300}
-              value={role.skills} onChange={event => updateRole('skills', event.target.value)} /></label>
+            <details className="withdrawal" open={expanded || !!initial?.[index]?.roles[roleIndex]?.skills}>
+              <summary>Add skill requirements</summary>
+              <label>Skill requirements (optional)<input name={primary ? 'skillRequirements' : undefined} maxLength={300}
+                value={role.skills} onChange={event => updateRole('skills', event.target.value)} /></label>
+            </details>
             {expanded && shift.roles.length > 1 && <button type="button" className="button secondary"
               onClick={() => updateShift(shift.key, current => ({ ...current, roles: current.roles.filter(item => item.key !== role.key) }))}>
               Remove {role.name || 'role'}
@@ -90,7 +100,7 @@ export function StaffingFields({ fee, initial }: { fee: number; initial?: DraftS
     <div className="staffing-preview">
       <strong>Staffing breakdown</strong>
       <ul>{shifts.map((shift, index) => <li key={shift.key}>{shift.name.trim() || shiftLabel(index)} · {shift.roles.map(role =>
-        (role.needed || '0') + ' ' + (role.name || 'unnamed role')).join(' and ')}</li>)}</ul>
+        (role.needed || '0') + ' ' + (role.name || 'unnamed role')).join(' and ')}{shift.starts && shift.ends && <small>{previewTime(shift.starts)} – {previewTime(shift.ends)} IST</small>}</li>)}</ul>
     </div>
     <div className="staffing-preview" aria-live="polite">
       <strong>Estimated cost (INR)</strong>

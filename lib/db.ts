@@ -316,6 +316,8 @@ export function perform(account: Account, form: FormData) {
   }
   if (action === 'post' || action === 'revise-job') {
     check(account.role === 'Customer', 'Only customers can post jobs.');
+    const submissionId = field('submissionId');
+    check(!submissionId || /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(submissionId), 'Reload the form before posting.');
     const [title, description, area] = ['title', 'description', 'area'].map(field);
     const category = field('category') || 'Other';
     const address = field('address');
@@ -328,7 +330,11 @@ export function perform(account: Account, form: FormData) {
     const fee = configuredFee();
     check(!form.has('quotedFee') || field('quotedFee') === String(fee), 'The operator fee changed. Review the new estimate before posting.');
     check(estimatePaise(staffing.flatMap(shift => shift.roles), fee), 'The estimated total is too large.');
-    transaction(() => {
+    return transaction(() => {
+      if (submissionId) {
+        const previous = db().prepare('SELECT job FROM job_submissions WHERE owner = ? AND token = ?').get(account.id, submissionId);
+        if (previous) return Number(previous.job);
+      }
       const first = staffing[0];
       const primary = first.roles[0];
       // Keep the old columns for compatibility with legacy database maintenance.
@@ -354,8 +360,9 @@ export function perform(account: Account, form: FormData) {
         const id = insertShift.run(job, shift.name, shift.starts, shift.ends).lastInsertRowid;
         for (const role of shift.roles) insertRole.run(id, role.name, role.needed, role.pay, role.skills);
       }
+      if (submissionId) db().prepare('INSERT INTO job_submissions VALUES (?, ?, ?)').run(account.id, submissionId, job);
+      return Number(job);
     });
-    return;
   }
   const id = Number(field('job'));
   check(Number.isSafeInteger(id) && id > 0, 'Choose a job.');

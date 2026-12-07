@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Brand } from './ui';
 
-export function AccountForm({ signup = false, inviteRequired = false, error, created }: { signup?: boolean; inviteRequired?: boolean; error?: string; created?: boolean }) {
+export function AccountForm({ signup = false, error, created }: { signup?: boolean; error?: string; created?: boolean }) {
   return <main className="auth-screen">
     <Brand />
     <div className="form-heading">
@@ -19,7 +19,6 @@ export function AccountForm({ signup = false, inviteRequired = false, error, cre
         <option value="" disabled>Choose an account type</option>
         <option>Customer</option><option>Worker</option>
       </select></label>}
-      {signup && inviteRequired && <label>Pilot invite code<input name="invite" type="password" required maxLength={256} autoComplete="off" /></label>}
       <button className="button primary">{signup ? 'Create account' : 'Sign in'}</button>
     </form>
     <p className="account-link">{signup ? <>Already have an account? <Link href="/sign-in">Sign in</Link></> : <>New to CrewLocal? <Link href="/sign-up">Create an account</Link></>}</p>

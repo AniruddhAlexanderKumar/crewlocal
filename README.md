@@ -5,7 +5,7 @@ CrewLocal is a local Next.js, TypeScript, and SQLite marketplace for jobs with o
 ## Pilot handoff
 
 - [Operator playbook](docs/operator-playbook.md) for invitations, staffing, exceptions, and reconciliation.
-- [Technical runbook](docs/technical-runbook.md) for the production launcher, HTTPS, migrations, and backups. See [Vercel setup](docs/technical-runbook.md#vercel) if you use Vercel as the public entry point.
+- [Technical runbook](docs/technical-runbook.md) for the production launcher, HTTPS, migrations, and backups. See [Vercel setup](docs/technical-runbook.md#vercel) to run the full app with a durable hosted database.
 
 ## First run
 
@@ -79,9 +79,10 @@ An attendance correction flags an unfinalized draft for recalculation. Recalcula
 
 Customers can open their own bill and receipt history from **My jobs**. Workers can open their own finalized payouts from **My applications**. Worker payment references and operator adjustment reasons stay in the operator settlement view.
 
-## Invite-only pilot
+## Pilot job review
 
-Set `CREWLOCAL_PILOT_MODE=1` and `CREWLOCAL_PILOT_INVITE_CODE` in `.env.local`, then restart CrewLocal. Use a strong, privately shared code. New Worker and Customer signups need that code. An unset code blocks those signups while pilot mode is on. Existing accounts can still sign in, and operators are still provisioned through the local CLI. Without pilot mode, new jobs publish immediately and public signup follows the normal local workflow.
+Set `CREWLOCAL_PILOT_MODE=1` to require operator approval before new jobs publish. Anyone can sign up as a Customer or Worker. Operator accounts are created through the CLI. Without pilot mode, new jobs publish immediately.
+
 
 - **Job review.** New pilot jobs enter **Pilot desk → Job review**. Approve to publish, or supply a reason to request changes or decline. The customer sees the result in **My jobs** and can revise and resubmit a returned job. Bookings that were already live remain approved.
 - **Cancellations.** Customers send requests from **My jobs**. In **Pilot desk → Cancellations**, review the affected workers, select one upcoming shift or all remaining upcoming shifts, and enter a reason. The app ends those holds and assignments, preserves their history, and alerts affected workers and the customer. In-progress and closed shifts stay intact. If no active shifts remain, authorized users can still read the original room. Cancelled shifts produce no automatic payout or cancellation fee. Review the cancellation explicitly before finalizing a settlement for shifts that ran. If no shift ran, CrewLocal does not create a bill.
@@ -116,3 +117,16 @@ npm run verify:phone
 ```
 
 The drill needs OpenSSL and Chromium. It defaults to `/usr/bin/chromium`; set `CREWLOCAL_CHROMIUM` to a different executable path if needed. It starts a strict production pilot behind a temporary local HTTPS proxy, drives Chromium with a 360 × 800 touch viewport, and deletes its test SQLite files and credentials afterward. Only the test fixture’s scheduled windows are advanced to exercise attendance and closeout without waiting.
+
+
+The operator lands on **Pilot desk**, which links to review, staffing and replacement gaps, attendance, and draft settlements. Workers can jump to pending offers from **My applications**. Before submitting, customers can review IST shift timing, headcount, and estimated cost.
+
+Run the desktop browser drill with `CREWLOCAL_TEST_DESKTOP=1 npm run verify:phone`. To run the same workflow against a disposable local libSQL server, set `CREWLOCAL_TEST_SQLD` to the path of the `sqld` binary. That drill runs two Next.js processes to check a race for the final slot and concurrent confirmation. Unset any hosted database credentials before either drill.
+
+## UI components
+
+CrewLocal uses TypeScript with shared styles in `app/style.css`. The Depot job submission button lives in `components/ui` with its own stylesheet. That folder is the conventional location for reusable shadcn components. Depot uses React, CSS, and inline SVG, with no extra packages or image assets required.
+
+If you adopt Tailwind for future components, install `tailwindcss`, `@tailwindcss/postcss`, and `postcss`. Configure the Tailwind PostCSS plugin, add `@import "tailwindcss";` to your global stylesheet, then run `npx shadcn@latest init`. Review the generated styling and choose `components/ui` for shared UI.
+
+The signed-out homepage uses the FluidType WebGL wordmark in `components/ui`. It uses inline shaders and system fonts. The CrewLocal name stays visible as ordinary text when WebGL is unavailable or reduced motion is enabled.

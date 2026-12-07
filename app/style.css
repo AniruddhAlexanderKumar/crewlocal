@@ -58,7 +58,7 @@ main { width: 100%; max-width: 1430px; margin: 0 auto; padding: 20px 16px 42px; 
 .section-header { display: flex; flex-direction: column; gap: 14px; margin-bottom: 17px; }
 .section-header h2, .section-header h1 { font-size: 1.65rem; line-height: 1.15; }
 .section-header p, .form-heading > p { color: var(--muted); margin-top: 6px; line-height: 1.5; }
-.filters { display: flex; width: max-content; max-width: 100%; padding: 3px; gap: 2px; background: #eeecf5; border-radius: 9px; }
+.filters { display: flex; flex-wrap: wrap; width: max-content; max-width: 100%; padding: 3px; gap: 2px; background: #eeecf5; border-radius: 9px; }
 .filters a { display: grid; place-items: center; min-height: 37px; padding: 5px 11px; font-size: .875rem; font-weight: 650; color: #605970; border-radius: 7px; white-space: nowrap; }
 .filters a[aria-current] { background: white; color: #4e2ba9; box-shadow: 0 1px 3px #25114719; }
 .job-grid { display: grid; gap: 15px; }
@@ -280,3 +280,26 @@ article[id], .role-group[id] { scroll-margin-top: 5rem; }
 
 .pilot-check { display: flex; align-items: start; gap: 8px; margin-bottom: 12px; }
 .pilot-check input { width: auto; min-height: auto; }
+
+.job-form-fields { display: grid; gap: 14px; border: 0; padding: 0; margin: 0; min-width: 0; }
+
+.welcome { display: grid; gap: 1.25rem; }
+.welcome h1, .welcome p { margin: 0; }
+.offer-summary { display: grid; gap: .75rem; }
+.offer-summary > div, .staffing-preview li small { display: grid; gap: .25rem; }
+.desk-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.desk-list li { padding-block: .65rem; border-bottom: 1px solid currentColor; }
+
+.landing {
+  display: grid;
+  gap: clamp(24px, 5vw, 48px);
+  width: min(100% - 32px, 1080px);
+  margin: 0 auto;
+  padding: clamp(16px, 6vh, 64px) 0 36px;
+}
+
+.landing .welcome {
+  max-width: 36rem;
+  margin: 0 auto;
+  width: 100%;
+}

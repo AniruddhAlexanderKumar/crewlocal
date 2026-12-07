@@ -11,12 +11,11 @@ Keep production environment values in a service secret store or an owner-readabl
 | `BETTER_AUTH_URL` | Exact public HTTPS origin, for example `https://pilot.example.com`, without a path |
 | `BETTER_AUTH_SECRET` | Stable, random secret of at least 32 characters |
 | `CREWLOCAL_PILOT_MODE` | `1` |
-| `CREWLOCAL_PILOT_INVITE_CODE` | A separate random value of 16–256 characters, shared only with invitees |
 | `CREWLOCAL_DB` | Absolute SQLite path on the mounted volume, such as `/var/lib/crewlocal/pilot.sqlite` |
 | `PORT` | Private loopback port, defaults to `3000` |
 | `CREWLOCAL_OPERATOR_FEE_INR` | Optional fixed INR fee, defaults to zero |
 
-Generate the secret and invite separately using a password manager or a cryptographic random generator. Changing the invite code blocks new signups that use the old code. Existing accounts retain access. Changing the auth secret invalidates existing sessions, so keep it stable across releases and restores.
+Generate the secret using a password manager or a cryptographic random generator. Changing the auth secret invalidates existing sessions, so keep it stable across releases and restores.
 
 ## Build, migrate, start
 
@@ -79,7 +78,7 @@ printf '%s\n' "$crewlocal_operator_password" |
 unset crewlocal_operator_password
 ```
 
-Use the same sign-in page as other users. The signup form gives Customer or Worker access only, even with a valid invite. Confirm the operator can open **Pilot desk** and an ordinary account receives an access denial. No user accounts or demo jobs are created during migration.
+Use the same sign-in page as other users. The signup form gives Customer or Worker access only. Confirm the operator can open **Pilot desk** and an ordinary account receives an access denial. No user accounts or demo jobs are created during migration.
 
 ## Backup and restore
 
@@ -97,24 +96,49 @@ There are no down migrations. Historical upgrades rebuild the application table 
 ## Troubleshoot
 
 - **Startup fails or health returns 503.** Check `systemctl status crewlocal` and `journalctl -u crewlocal -n 50`. Verify the build exists, Node is version 24+, the configured origin is HTTPS, the volume is mounted, and the app user can write to the database directory. Check disk space, loopback port conflicts, and that no second process uses the same database. Run the explicit migration command if startup reports a schema or integrity failure. Do not print the environment file or include it in incident reports.
-- **Sign-in or signup fails.** Verify the browser URL matches `BETTER_AUTH_URL`, the proxy forwards the host and HTTPS scheme, and the invite is current. Test with an isolated account before rotating any credentials.
+- **Sign-in or signup fails.** Verify the browser URL matches `BETTER_AUTH_URL`, the proxy forwards the host and HTTPS scheme. Test with an isolated account before rotating any credentials.
 - **Booking stuck before Crew ready.** Check that the job is approved under **Pilot desk**. On **Staffing desk**, compare the confirmed count with headcount for each uncancelled role and shift. Offers are holds until accepted. Check expired offers, overlapping assignments, withdrawals, cancelled shifts and whether a shift has already started. If a shift ran short without a room, use **Manage attendance** from the staffing desk to close it and reconcile it.
 - **After backup, restart or restore.** Recheck health, sign in, open a known booking’s original room URL as an authorized member, and review its settlement. A completed room remains read-only.
 
 ## Vercel
 
-CrewLocal uses Node.js 24 and a SQLite database on a persistent, writable filesystem. Vercel builds the public entry point, while the single CrewLocal instance from the production steps above runs the application and owns the database. A local SQLite file in a Vercel function would be temporary and would not reliably share bookings or sessions across requests.
+Vercel functions have no shared persistent SQLite file. CrewLocal can run its Next.js routes and Better Auth directly on Vercel using a remote libSQL database. libSQL keeps the SQLite schema and existing SQL transactions, so the move preserves booking IDs and room URLs without translating the entire storage layer to PostgreSQL. Booking writes acquire the database write transaction with `BEGIN IMMEDIATE` before checking capacity, overlaps, cancellation status, or balances. Better Auth uses a separate connection to the same database through Kysely.
 
-1. Build and start CrewLocal on a host with a persistent volume, using the production instructions above. Give that server a distinct, trusted HTTPS origin, such as `https://crewlocal-origin.example.com`. On that server set `BETTER_AUTH_URL` to the exact **public Vercel origin** used by browsers, such as `https://crewlocal-jsr.vercel.app`. Keep the SQLite path, auth secret, invite code, and pilot mode on the persistent server.
-2. In Vercel, select Node.js 24.x and the repository root. Set the Production build environment variable `CREWLOCAL_UPSTREAM_URL` to the **persistent server’s HTTPS origin**, without a path. The repository’s `vercel.json` selects the Vercel build. Leave its build command in place and redeploy after changing the upstream.
-3. Open the public Vercel origin and check `/api/health` returns 200 with `{"status":"ok"}`. Test an invite-only signup and sign-in using that origin. Use the same public origin for the session and browser links. If Vercel shows the setup page and health returns 503 with `setup_required`, the app is waiting for the upstream configuration or the rewrite is not reaching it.
+### Configure an isolated preview
 
-Keep preview deployments unconfigured unless they have their own isolated persistent server and matching public preview origin. Do not reuse the production database for preview tests.
+1. In Turso, create a dedicated preview database. A new database receives only schema migrations. For a historical import, use an isolated, authorized copy as described below. Generate a database token scoped to that preview database.
+2. In the Vercel project use the repository root, Next.js preset, Node.js **24.x**, install command `npm ci --include=dev`, and the checked-in `npm run build:vercel` build command. Clear `CREWLOCAL_UPSTREAM_URL` in Preview to run the app directly. Vercel starts its own Node.js functions. Use the same fixed branch-preview HTTPS alias for browser access and `BETTER_AUTH_URL`.
+3. Set these values in the **Preview** environment, scoped to the pilot preview branch if other previews exist:
+
+   | Variable | Value |
+   | --- | --- |
+   | `CREWLOCAL_DATABASE_URL` | Preview database's `libsql://` URL |
+   | `CREWLOCAL_DATABASE_TOKEN` | Token for that database |
+   | `BETTER_AUTH_URL` | Exact HTTPS preview alias, without a path |
+   | `BETTER_AUTH_SECRET` | Stable random secret of at least 32 characters |
+   | `CREWLOCAL_PILOT_MODE` | `1` |
+   | `CREWLOCAL_OPERATOR_FEE_INR` | Optional fixed fee, defaults to zero |
+
+4. From a trusted local shell load matching preview environment values from a private file outside the checkout. Run `node --env-file=/secure/crewlocal-preview.env scripts/database.mjs migrate-hosted`. For the first operator, use the password-on-stdin provisioning command above with that preview environment file. The hosted migrations run explicitly, never during a Vercel build or request.
+5. Sign in with an authorized Vercel account, link the existing project with `vercel link`, and run `vercel deploy` from the release checkout. Open the configured alias and check `/api/health` for HTTP 200 and `{"status":"ok"}`. Check Customer or Worker signup without a code and the three role flows with disposable accounts. Redeploy the preview using the same database and alias, then reopen the original room and settlement. Reserve the Production environment and `vercel deploy --prod` for a separately approved release.
+
+HTTP 503 with `setup_required` means the runtime settings are missing or invalid. HTTP 503 with `unavailable` means the configuration passed validation but the database could not be queried with the required schema. Check the database URL, token, and migration status. If this project previously used the upstream rewrite, clear that variable in the target environment before the direct deployment. Keep Vercel and database tokens and account credentials in private storage.
+
+### Move an existing SQLite pilot
+
+1. For a rehearsal, take a consistent snapshot into a private directory. For a cutover, pause writes before snapshotting, and keep the old app and database available for rollback. Run `node --env-file=/secure/crewlocal-old.env scripts/database.mjs backup /secure/source.sqlite`.
+2. Migrate only a new copy: `node scripts/database.mjs restore /secure/source.sqlite /secure/import.sqlite`, then `CREWLOCAL_DB=/secure/import.sqlite node scripts/database.mjs migrate`. Run the latter with any hosted database environment variables unset.
+3. Import the migrated file into a **new** Turso database using `turso db create crewlocal-pilot-import --from-file /secure/import.sqlite`. Create a token for the new database and put its credentials in the private environment file. Run `node --env-file=/secure/crewlocal-preview.env scripts/database.mjs migrate-hosted` and `node --env-file=/secure/crewlocal-preview.env scripts/validate-hosted-copy.mjs /secure/import.sqlite` before any hosted test writes. The validator checks foreign keys and all rows per table, including IDs and account and settlement records, without printing their contents.
+4. Smoke-test with the target environment's authorized accounts and compare a known booking, room URL, and settlement. Switch traffic only after validation and authorization. Preserve the original snapshot. Before rolling back after new writes, export or preserve the hosted state and reconcile those writes before restoring service on the old database.
+
+For hosted backups, create a separate database from a point-in-time copy using `turso db create crewlocal-restore-check --from-db crewlocal-pilot --timestamp <UTC_TIMESTAMP>`. Confirm retention for the selected plan. Restore to a new database and verify using an isolated deployment before changing any live environment variables. The local SQLite backup command is for the filesystem deployment.
+
+Official references: [Vercel filesystem guidance](https://vercel.com/kb/guide/is-sqlite-supported-in-vercel), [Turso transaction modes](https://docs.turso.tech/sdk/ts/reference), [Turso import and point-in-time restore](https://docs.turso.tech/cli/db/create).
 
 ## Render
 
 [Deploy CrewLocal to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FAniruddhAlexanderKumar%2Fcrewlocal). Sign in, connect GitHub if asked, and review the price shown before approving the Blueprint. It uses a paid Starter service and a persistent disk. The free service does not support that disk.
 
-Render builds the app, generates the auth secret and pilot invite code, and keeps SQLite at `/var/data/crewlocal.sqlite`. Startup creates the database if needed. Open the service's HTTPS link once Render reports it is live. Use that link directly. The app uses Render's assigned HTTPS origin automatically. Set `BETTER_AUTH_URL` explicitly only when switching to a different public domain.
+Render builds the app, generates the auth secret, and keeps SQLite at `/var/data/crewlocal.sqlite`. Startup creates the database if needed. Open the service's HTTPS link once Render reports it is live. Use that link directly. The app uses Render's assigned HTTPS origin automatically. Set `BETTER_AUTH_URL` explicitly only when switching to a different public domain.
 
-Read `CREWLOCAL_PILOT_INVITE_CODE` in the Render service's **Environment** tab for invite-only signup. For the first operator, run the operator command from this runbook in the service's **Shell**, omitting `--env-file=/etc/crewlocal/pilot.env` because Render already provides the environment. A Render deployment starts with a fresh database unless you restore an existing backup into its disk.
+For the first operator, run the operator command from this runbook in the service's **Shell**, omitting `--env-file=/etc/crewlocal/pilot.env` because Render already provides the environment. A Render deployment starts with a fresh database unless you restore an existing backup into its disk.

@@ -122,3 +122,11 @@ The drill needs OpenSSL and Chromium. It defaults to `/usr/bin/chromium`; set `C
 The operator lands on **Pilot desk**, which links to review, staffing and replacement gaps, attendance, and draft settlements. Workers can jump to pending offers from **My applications**. Before submitting, customers can review IST shift timing, headcount, and estimated cost.
 
 Run the desktop browser drill with `CREWLOCAL_TEST_DESKTOP=1 npm run verify:phone`. To run the same workflow against a disposable local libSQL server, set `CREWLOCAL_TEST_SQLD` to the path of the `sqld` binary. That drill runs two Next.js processes to check a race for the final slot and concurrent confirmation. Unset any hosted database credentials before either drill.
+
+## UI components
+
+CrewLocal uses TypeScript with shared styles in `app/style.css`. The Depot job submission button lives in `components/ui` with its own stylesheet. That folder is the conventional location for reusable shadcn components. Depot uses React, CSS, and inline SVG, with no extra packages or image assets required.
+
+If you adopt Tailwind for future components, install `tailwindcss`, `@tailwindcss/postcss`, and `postcss`. Configure the Tailwind PostCSS plugin, add `@import "tailwindcss";` to your global stylesheet, then run `npx shadcn@latest init`. Review the generated styling and choose `components/ui` for shared UI.
+
+The signed-out homepage uses the FluidType WebGL wordmark in `components/ui`. It uses inline shaders and system fonts. The CrewLocal name stays visible as ordinary text when WebGL is unavailable or reduced motion is enabled.

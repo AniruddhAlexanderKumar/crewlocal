@@ -4,7 +4,6 @@ import { jobForRevision } from '../../lib/db';
 import { pilotMode } from '../../lib/pilot-config';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { Plus } from 'lucide-react';
 import { requireAccount } from '../../lib/session';
 import { jobCategories } from '../../lib/jobs';
 import { configuredFee } from '../../lib/settlements';
@@ -21,7 +20,7 @@ export default async function PostJob({ searchParams }: { searchParams: Promise<
   return <Shell account={account} current="post">
     <div className="form-heading"><Link href="/" className="back-link">My jobs</Link><h1>{job ? 'Revise job' : 'Post a job'}</h1><p>Share the task, shift and pay with workers in Jamshedpur.</p></div>
     {error && <p role="alert" className="alert">{error}</p>}
-    <JobForm>
+    <JobForm submitLabel={submitLabel}>
       <input type="hidden" name="submissionId" value={randomUUID()} />
       <input type="hidden" name="action" value={job ? 'revise-job' : 'post'} />
       {job && <><input type="hidden" name="job" value={job.id} /><input type="hidden" name="reviewVersion" value={job.reviewVersion} />
@@ -42,7 +41,6 @@ export default async function PostJob({ searchParams }: { searchParams: Promise<
           <small>The exact address appears in the private job room.</small>
         </label>
       </details>
-      <button className="button primary"><Plus size={18} />{submitLabel}</button>
     </JobForm>
   </Shell>;
 }

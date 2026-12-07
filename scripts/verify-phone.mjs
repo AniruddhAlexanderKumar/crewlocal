@@ -186,10 +186,16 @@ async function post(customer, title, shifts) {
     await submit.click();
     await visible(page.getByRole('alert').filter({ hasText: /end time after the start/i }));
     assert.equal(await page.getByLabel('Job title').inputValue(), title);
+    await visible(page.locator('.dp-root[data-phase=idle]'));
     await end.fill(shifts[0].ends);
   }
   const body = await page.locator('form.job-form').evaluate(form => Object.fromEntries(new FormData(form)));
+  await page.emulateMedia({ reducedMotion: shifts.length === 1 ? 'no-preference' : 'reduce' });
   await click(submit, page);
+  if (shifts.length === 1) {
+    await visible(page.locator('.dp-root[data-phase=running]'));
+    await visible(page.getByRole('link', { name: 'Go to My jobs' }));
+  }
   await visible(card(page, title).getByText('Awaiting review', { exact: true }));
   const retry = await page.request.post(origin + '/api/action', {
     headers: { Origin: origin, Accept: 'application/json' }, form: body,

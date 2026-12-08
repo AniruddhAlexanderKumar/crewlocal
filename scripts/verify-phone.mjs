@@ -354,7 +354,7 @@ try {
   const secret = randomBytes(32).toString('hex');
   env = { ...process.env, PORT: String(appPort), NODE_ENV: 'production', BETTER_AUTH_URL: origin,
     BETTER_AUTH_SECRET: secret, CREWLOCAL_DB: dbFile, CREWLOCAL_PILOT_MODE: '1',
-    CREWLOCAL_OPERATOR_FEE_INR: '25.50', CREWLOCAL_DEPLOYMENT: 'pilot' };
+    CREWLOCAL_OPERATOR_WHATSAPP: '919000000000', CREWLOCAL_OPERATOR_FEE_INR: '25.50', CREWLOCAL_DEPLOYMENT: 'pilot' };
   if (remoteUrl) {
     env.CREWLOCAL_DATABASE_URL = remoteUrl;
     delete env.CREWLOCAL_DEPLOYMENT;
@@ -378,7 +378,7 @@ try {
   run(process.execPath, ['scripts/create-operator.mjs', '--first', 'Phone Operator', 'phone.operator@example.test'], { env, input: password + '\n' });
   run(process.execPath, ['scripts/create-operator.mjs', '--first', 'Duplicate Operator', 'second.operator@example.test'], { env, input: password + '\n' });
   database(dbFile, connection => assert.equal(connection.prepare("SELECT COUNT(*) AS count FROM user WHERE role = 'Operator'").get().count, 1));
-  browser = await chromium.launch({ executablePath: process.env.CREWLOCAL_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  browser = await chromium.launch({ executablePath: process.env.CREWLOCAL_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--ignore-certificate-errors'] });
   console.log('Local Next.js production pilot at ' + origin + ' (loopback TLS proxy; ' + (desktop ? '1440 × 900' : '360 × 800') + ' Chromium viewport).');
   const languageContext = await browser.newContext({ viewport: { width: 360, height: 800 }, ignoreHTTPSErrors: true });
   const languagePage = await languageContext.newPage();
@@ -412,6 +412,32 @@ try {
   await languageContext.close();
   console.log('PASS language picker covers deep links, remembers the choice, and supports Urdu direction');
 
+  const pwaContext = await browser.newContext({ viewport: { width: 360, height: 800 }, ignoreHTTPSErrors: true });
+  await pwaContext.addCookies([{ name: 'crewlocal-language', value: 'en', url: origin }]);
+  const pwa = await pwaContext.newPage();
+  await pwa.goto(origin);
+  const manifest = await (await pwa.request.get(origin + '/manifest.webmanifest')).json();
+  assert.equal(manifest.display, 'standalone');
+  for (const icon of manifest.icons) assert.equal((await pwa.request.get(origin + icon.src)).status(), 200);
+  await pwa.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const install = new Event('beforeinstallprompt', { cancelable: true });
+    install.prompt = async () => { document.body.dataset.installPrompt = 'shown'; };
+    window.dispatchEvent(install);
+  });
+  await pwa.getByRole('button', { name: 'Install CrewLocal' }).click();
+  assert.equal(await pwa.locator('body').getAttribute('data-install-prompt'), 'shown');
+  await pwa.reload();
+  await pwa.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await pwaContext.setOffline(true);
+  await pwa.goto(origin + '/');
+  await visible(pwa.getByRole('heading', { name: 'CrewLocal is offline' }));
+  await pwaContext.setOffline(false);
+  await pwa.getByRole('link', { name: 'Try again' }).click();
+  await visible(pwa.getByRole('heading', { name: /Find local crews/ }));
+  await pwaContext.close();
+  console.log('PASS manifest, icons, install control and private-data-free offline recovery');
+
   const operator = await account('Phone Operator', 'Operator', { existing: true });
   const customer = await account('Phone Customer', 'Customer');
   const ravi = await account('Phone Ravi', 'Worker');
@@ -441,6 +467,13 @@ try {
   await operator.page.goto(statusURL);
   assert.deepEqual(await counts.locator('dd').allTextContents(), ['1', '1', '0']);
   console.log('PASS operator readiness, access control and launch counts before and after approval');
+  await operator.page.goto(origin);
+  const share = await card(operator.page, delivery).getByRole('link', { name: 'Share job on WhatsApp' }).getAttribute('href');
+  const message = new URL(share).searchParams.get('text');
+  assert.match(message, /Unload a Sakchi delivery/);
+  assert.ok(message.includes(origin));
+  await customer.page.goto(origin);
+  assert.equal(await card(customer.page, delivery).getByRole('link', { name: 'Contact operator on WhatsApp' }).getAttribute('href'), 'https://wa.me/919000000000');
   if (remoteUrl) {
     await Promise.all([ravi, priya].map(async member => {
       await member.page.goto(origin + '/');

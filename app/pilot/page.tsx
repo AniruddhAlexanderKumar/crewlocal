@@ -38,7 +38,7 @@ export default async function PilotDesk({ searchParams }: { searchParams: Promis
   const resolved = status === 'resolved';
   return <Shell account={account} current="pilot">
     <div className="form-heading"><h1>Pilot desk</h1><p>Review new jobs, handle cancellations, and resolve private reports.</p></div>
-    <nav className="filters" aria-label="Pilot desk sections"><a href="#review">Job review</a><a href="#staffing">Staffing gaps</a><a href="#attendance">Attendance</a><a href="#settlements">Settlements</a><a href="#cancellations">Cancellations</a><a href="#issues">Issues</a></nav>
+    <nav className="filters" aria-label="Pilot desk sections"><Link href="/pilot/status">Launch status</Link><a href="#review">Job review</a><a href="#staffing">Staffing gaps</a><a href="#attendance">Attendance</a><a href="#settlements">Settlements</a><a href="#cancellations">Cancellations</a><a href="#issues">Issues</a></nav>
     {error && <p className="alert" role="alert">{error}</p>}
     <section className="job-section" id="review"><h2>Job review queue</h2>
       {!pending.length && <p>No jobs awaiting review.</p>}

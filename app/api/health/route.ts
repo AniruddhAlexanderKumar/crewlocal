@@ -13,7 +13,7 @@ export function GET() {
         'shifts','requirements','applications','room_messages','attendance_events','shift_closures',
         'shift_cancellations','cancellation_requests','job_issues','notifications','settlements',
         'settlement_lines','settlement_adjustments','settlement_payments')`).get();
-    if (schema?.count === 22 && schemaReady(connection)) return privateJson({ status: 'ok' });
+    if (schema?.count === 22 && schemaReady(connection)) return privateJson({ status: 'ok', operatorExists: !!connection.prepare("SELECT 1 FROM user WHERE role = 'Operator' LIMIT 1").get() });
   } catch {
     // Keep storage paths, SQLite errors, and user data out of this public response.
   }

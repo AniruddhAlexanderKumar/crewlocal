@@ -51,7 +51,7 @@ async function start(file = dbFile) {
     try {
       const response = await fetch('http://' + host + ':' + appPort + '/api/health');
       if (response.ok && (!appPeer || (await fetch('http://' + host + ':' + peerPort + '/api/health')).ok)) {
-        assert.deepEqual(await response.json(), { status: 'ok' });
+        assert.equal((await response.json()).status, 'ok');
         return;
       }
     } catch {}
@@ -373,7 +373,11 @@ try {
   database(dbFile, connection => {
     for (const table of tables) assert.equal(connection.prepare('SELECT COUNT(*) AS count FROM ' + table).get().count, 0);
   });
-  run(process.execPath, ['scripts/create-operator.mjs', 'Phone Operator', 'phone.operator@example.test'], { env, input: password + '\n' });
+  assert.deepEqual(await (await fetch('http://' + host + ':' + appPort + '/api/health')).json(),
+    { status: 'ok', operatorExists: false });
+  run(process.execPath, ['scripts/create-operator.mjs', '--first', 'Phone Operator', 'phone.operator@example.test'], { env, input: password + '\n' });
+  run(process.execPath, ['scripts/create-operator.mjs', '--first', 'Duplicate Operator', 'second.operator@example.test'], { env, input: password + '\n' });
+  database(dbFile, connection => assert.equal(connection.prepare("SELECT COUNT(*) AS count FROM user WHERE role = 'Operator'").get().count, 1));
   browser = await chromium.launch({ executablePath: process.env.CREWLOCAL_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   console.log('Local Next.js production pilot at ' + origin + ' (loopback TLS proxy; ' + (desktop ? '1440 × 900' : '360 × 800') + ' Chromium viewport).');
   const languageContext = await browser.newContext({ viewport: { width: 360, height: 800 }, ignoreHTTPSErrors: true });
@@ -418,7 +422,7 @@ try {
   const forbidden = await ravi.context.request.post(origin + '/api/pilot', { headers: { origin }, form: { action: 'review', job: '1' } });
   assert.equal(forbidden.status(), 403);
   const health = await customer.context.request.get(origin + '/api/health');
-  assert.deepEqual(await health.json(), { status: 'ok' });
+  assert.deepEqual(await health.json(), { status: 'ok', operatorExists: true });
   assert.match(health.headers()['cache-control'], /no-store/);
   console.log('PASS clean database, CLI provisioning, HTTPS secure cookies, public signup, operator access and minimal readiness');
 
@@ -426,7 +430,17 @@ try {
   await post(customer, delivery, [{ starts: '2035-01-08T08:00', ends: '2035-01-08T11:00', roles: [{ pay: '600' }] }]);
   await ravi.page.goto(origin + '/');
   assert.equal(await card(ravi.page, delivery).count(), 0);
+  assert.equal((await customer.page.goto(origin + '/pilot/status')).status(), 404);
+  assert.equal((await ravi.page.goto(origin + '/pilot/status')).status(), 404);
+  const statusURL = origin + '/pilot/status';
+  await operator.page.goto(statusURL);
+  const counts = operator.page.getByRole('region', { name: 'Launch counts' });
+  assert.deepEqual(await counts.locator('dd').allTextContents(), ['1', '0', '1']);
+  await narrow(operator.page);
   await approve(operator, delivery);
+  await operator.page.goto(statusURL);
+  assert.deepEqual(await counts.locator('dd').allTextContents(), ['1', '1', '0']);
+  console.log('PASS operator readiness, access control and launch counts before and after approval');
   if (remoteUrl) {
     await Promise.all([ravi, priya].map(async member => {
       await member.page.goto(origin + '/');

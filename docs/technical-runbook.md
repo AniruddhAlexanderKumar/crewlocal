@@ -64,7 +64,7 @@ pilot.example.com {
 }
 ```
 
-Point the pilot DNS name at that host, enable HTTPS with a trusted certificate, and verify the public origin matches `BETTER_AUTH_URL`. Check `curl --fail https://pilot.example.com/api/health`. The endpoint returns only `{"status":"ok"}` on readiness or a generic 503.
+Point the pilot DNS name at that host, enable HTTPS with a trusted certificate, and verify the public origin matches `BETTER_AUTH_URL`. Check `curl --fail https://pilot.example.com/api/health`. The endpoint returns `status: "ok"` and the boolean `operatorExists` when the database is ready. A missing operator keeps HTTP 200 so an empty database can be provisioned. Database or configuration failures return 503.
 
 ## Provision the first operator
 
@@ -74,11 +74,11 @@ With Bash and the production runtime environment file, use the existing CLI scri
 read -rsp 'Operator password: ' crewlocal_operator_password
 printf '\n'
 printf '%s\n' "$crewlocal_operator_password" |
-  node --env-file=/etc/crewlocal/pilot.env scripts/create-operator.mjs "Full Name" operator@example.com
+  node --env-file=/etc/crewlocal/pilot.env scripts/create-operator.mjs --first "Full Name" operator@example.com
 unset crewlocal_operator_password
 ```
 
-Use the same sign-in page as other users. The signup form gives Customer or Worker access only. Confirm the operator can open **Pilot desk** and an ordinary account receives an access denial. No user accounts or demo jobs are created during migration.
+Run bootstrap from one trusted terminal at a time. A rerun with `--first` skips account creation if an operator exists. Check `/api/health` for `operatorExists: true`, then open **Pilot desk → Launch status** to verify the counts. Use the same sign-in page as other users. The signup form gives Customer or Worker access only. Confirm the operator can open **Pilot desk** and an ordinary account receives an access denial. No user accounts or demo jobs are created during migration.
 
 ## Backup and restore
 
@@ -120,7 +120,7 @@ Vercel functions have no shared persistent SQLite file. CrewLocal can run its Ne
    | `CREWLOCAL_OPERATOR_FEE_INR` | Optional fixed fee, defaults to zero |
 
 4. From a trusted local shell load matching preview environment values from a private file outside the checkout. Run `node --env-file=/secure/crewlocal-preview.env scripts/database.mjs migrate-hosted`. For the first operator, use the password-on-stdin provisioning command above with that preview environment file. The hosted migrations run explicitly, never during a Vercel build or request.
-5. Sign in with an authorized Vercel account, link the existing project with `vercel link`, and run `vercel deploy` from the release checkout. Open the configured alias and check `/api/health` for HTTP 200 and `{"status":"ok"}`. Check Customer or Worker signup without a code and the three role flows with disposable accounts. Redeploy the preview using the same database and alias, then reopen the original room and settlement. Reserve the Production environment and `vercel deploy --prod` for a separately approved release.
+5. Sign in with an authorized Vercel account, link the existing project with `vercel link`, and run `vercel deploy` from the release checkout. Open the configured alias and check `/api/health` for HTTP 200 and `status: "ok"`. Check Customer or Worker signup without a code and the three role flows with disposable accounts. Redeploy the preview using the same database and alias, then reopen the original room and settlement. Reserve the Production environment and `vercel deploy --prod` for a separately approved release.
 
 HTTP 503 with `setup_required` means the runtime settings are missing or invalid. HTTP 503 with `unavailable` means the configuration passed validation but the database could not be queried with the required schema. Check the database URL, token, and migration status. If this project previously used the upstream rewrite, clear that variable in the target environment before the direct deployment. Keep Vercel and database tokens and account credentials in private storage.
 

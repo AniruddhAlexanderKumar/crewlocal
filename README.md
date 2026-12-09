@@ -21,6 +21,18 @@ Generate the secret once and keep `.env.local` private. Open [http://127.0.0.1:3
 
 Create a Customer or Worker account with **Create an account**, then sign in. Passwords must have at least 12 characters. Better Auth hashes passwords and manages server-side sessions. This local flow uses email as a sign-in identifier without email verification.
 
+## Phone sign-in and sign-up
+
+Use **Continue with phone number** on either account page. New users choose Customer or Worker and verify their number with a six-digit SMS code. Returning phone users sign in with a fresh code. Indian mobile numbers can be entered with or without `+91`. Phone sign-up creates a separate account from an existing email account.
+
+To enable SMS, configure a [Twilio Verify](https://www.twilio.com/docs/verify) service with six-digit codes and SMS delivery enabled for the intended countries, including India if serving Jamshedpur. Add these server-side variables to `.env.local` or the deployment's private environment and restart the app.
+
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_AUTH_TOKEN`
+- `TWILIO_VERIFY_SERVICE_SID`
+
+If using a hosted database, run `npm run db:migrate:hosted` with the deployment's database credentials before enabling SMS. Local SQLite adds the phone fields on startup. The phone option appears once all three Twilio variables are set.
+
 ## Create an operator
 
 From the same project directory, using Bash, replace the name and email with the operator's actual details. Enter the operator’s password at the prompt.

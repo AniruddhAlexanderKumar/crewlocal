@@ -27,7 +27,7 @@ export async function Landing() {
     <PublicHeader language={language} />
     <main className="landing-track">
       <section className="landing-hero" aria-labelledby="landing-title">
-        <p className="landing-location">{t("People for every job")}</p>
+        <p className="landing-location">{t("Consider it staffed (with our crew)")}</p>
         <h1 id="landing-title">{<>{t("The right people.")}<br /><em>{t("Right when you need them.")}</em></>}</h1>
         <p>{t("Find local workers for your business, events and everyday staffing needs.")}</p>
         <div className="landing-actions">

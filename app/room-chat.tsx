@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { formatAttendanceTime } from '../lib/attendance';
+import { translate, type Language } from '../lib/languages';
 import type { RoomMessage } from '../lib/coordination';
 
 type MessagePage = { messages: RoomMessage[]; more: boolean; readOnly: boolean };
 
-export function RoomChat({ job, completed }: { job: number; completed: boolean }) {
+export function RoomChat({ job, completed, language }: { job: number; completed: boolean; language: Language }) {
+  const t = (label: string) => translate(language, label);
   const endpoint = '/api/rooms/' + job + '/messages';
   const [messages, setMessages] = useState<RoomMessage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -158,7 +160,7 @@ export function RoomChat({ job, completed }: { job: number; completed: boolean }
   };
 
   return <section className="room-panel room-chat" aria-labelledby="conversation-heading">
-    <h2 id="conversation-heading">Conversation</h2>
+    <h2 id="conversation-heading">{t('Conversation')}</h2>
     {unavailable ? <p role="alert">You no longer have access to this conversation.</p> : <>
       {readOnly && <p>This room is read-only.</p>}
       {older && <button type="button" className="button secondary" onClick={loadOlder} disabled={loadingOlder}>
@@ -166,7 +168,7 @@ export function RoomChat({ job, completed }: { job: number; completed: boolean }
       </button>}
       {messages.length ? <ol className="chat-messages" ref={list} tabIndex={0} aria-label="Job room messages">
         {messages.map(message => <li key={message.id}>
-          <div className="notification-meta"><strong>{message.senderName}</strong><span>{message.senderRole}</span>
+          <div className="notification-meta"><strong>{message.senderName}</strong><span>{t(message.senderRole)}</span>
             <time dateTime={message.sentAt}>{formatAttendanceTime(message.sentAt)}</time>
           </div>
           <p>{message.body}</p>
@@ -174,10 +176,10 @@ export function RoomChat({ job, completed }: { job: number; completed: boolean }
       </ol> : <p>{loading ? 'Loading conversation…' : newest.current === null ? 'Waiting to connect to the conversation…' : 'No messages yet.'}</p>}
       {error && <p role="alert" className="alert">{error}</p>}
       {!readOnly && <form className="chat-compose" onSubmit={send}>
-        <label>Message<textarea rows={3} maxLength={2000} required value={draft} readOnly={sending || !!retry}
+        <label>{t('Message')}<textarea rows={3} maxLength={2000} required value={draft} readOnly={sending || !!retry}
           onChange={event => setDraft(event.target.value)} /></label>
         <button className="button primary" disabled={sending || !draft.trim()}>
-          {sending ? 'Sending…' : retry ? 'Retry send' : 'Send message'}
+          {sending ? 'Sending…' : retry ? 'Retry send' : t('Send message')}
         </button>
       </form>}
     </>}

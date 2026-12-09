@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { getLanguage } from '../lib/language-server';
 import { LanguagePicker } from './language-picker';
-import { InstallControl } from './install-control';
+import { InstallControl, InstallProvider } from './install-control';
 import './style.css';
 
 export const metadata: Metadata = {
@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#271647' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const language = await getLanguage();
-  return <html lang={language ?? 'en'} dir={language === 'ur' ? 'rtl' : 'ltr'}>
+  const language = await getLanguage() ?? "en";
+  return <html lang={language} dir={language === 'ur' ? 'rtl' : 'ltr'}>
     <body>
-      {language ? <>{children}<LanguagePicker language={language} /><div className="install-control"><InstallControl /></div></> : <LanguagePicker />}
+      <InstallProvider>{children}<div className="workspace-language"><LanguagePicker language={language} /></div><div className="install-control"><InstallControl /></div></InstallProvider>
     </body>
   </html>;
 }

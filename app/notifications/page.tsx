@@ -1,3 +1,4 @@
+import { getTranslator } from '../../lib/language-server';
 import Link from 'next/link';
 import { formatAttendanceTime } from '../../lib/attendance';
 import { notificationsFor } from '../../lib/coordination';
@@ -26,11 +27,12 @@ const applicationLabels = {
 };
 
 export default async function NotificationsPage() {
+  const t = await getTranslator();
   const account = await requireAccount();
   const inbox = notificationsFor(account);
   const applications = new Map(listApplications(account).map(item => [item.requirement, item.status]));
   return <Shell account={account} current="notifications">
-    <div className="form-heading"><h1>Notifications</h1></div>
+    <div className="form-heading"><h1>{t('Notifications')}</h1></div>
     {inbox.length === 0 && <div className="empty">No notifications yet.</div>}
     <ul className="notification-list">
       {inbox.map(item => {

@@ -2,7 +2,7 @@ import { getTranslator } from '../lib/language-server';
 import Link from 'next/link';
 import { Brand } from './ui';
 
-export async function AccountForm({ signup = false, error, created }: { signup?: boolean; error?: string; created?: boolean }) {
+export async function AccountForm({ signup = false, error, created, initialRole }: { signup?: boolean; error?: string; created?: boolean; initialRole?: "Customer" | "Worker" }) {
   const t = await getTranslator();
   return <main className="auth-screen">
     <Brand />
@@ -17,7 +17,7 @@ export async function AccountForm({ signup = false, error, created }: { signup?:
       {signup && <label>{t('Name')}<input name="name" autoComplete="name" required maxLength={100} /></label>}
       <label>{t('Email')}<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
       <label>{t('Password')}<input name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={signup ? 12 : undefined} maxLength={128} />{signup && <small>Use at least 12 characters.</small>}</label>
-      {signup && <label>{t('Account type')}<select name="role" defaultValue="" required>
+      {signup && <label>{t('Account type')}<select name="role" defaultValue={initialRole ?? ""} required>
         <option value="" disabled>Choose an account type</option>
         <option value="Customer">{t('Customer')}</option><option value="Worker">{t('Worker')}</option>
       </select></label>}

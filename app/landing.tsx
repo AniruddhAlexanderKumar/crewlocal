@@ -1,67 +1,65 @@
-import { landingIntro, translate } from '../lib/languages';
-import { getLanguage } from '../lib/language-server';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight, Layers3 } from 'lucide-react';
-import { FluidType } from '../components/ui/fluid-type';
+import { ArrowUpRight, CalendarDays, PackageOpen, Store, UsersRound } from 'lucide-react';
+import { getLanguage } from '../lib/language-server';
+import { landingIntro, translate } from '../lib/languages';
+import { InstallControl } from './install-control';
+import { PublicHeader } from './public-header';
 import './landing.css';
 
-const monochrome = ['#353535', '#eeeeee', '#505050', '#bfbfbf'];
+const categories = [
+  [CalendarDays, 'Event staffing'],
+  [PackageOpen, 'Warehouse staff'],
+  [Store, 'Retail staffing'],
+  [UsersRound, 'General manpower'],
+] as const;
 
 const steps = [
-  ['Post a job', 'Share the shift, location, crew size and pay. Your operator reviews it before it goes live.'],
-  ['Find a shift', 'Browse local jobs, apply for shifts that fit and confirm an offer when you’re ready.'],
-  ['Get the crew together', 'Confirmed crews get a private job room for reporting details and updates.'],
+  ['Tell us who you need', 'Enter the task, shift, crew size and pay. See the estimated total before you submit.'],
+  ['Review applicants', 'A local operator reviews the job, then sends offers to workers who apply.'],
+  ['Confirm your crew', 'Workers accept their shifts. Use your private job room for reporting details and updates.'],
 ];
 
 export async function Landing() {
   const language = await getLanguage() ?? 'en';
   const t = (label: string) => translate(language, label);
   const intro = landingIntro(language);
+
   return <div className="crew-landing">
-    <header className="landing-nav landing-track">
-      <Link className="landing-brand" href="/"><Layers3 size={24} aria-hidden="true" />CrewLocal</Link>
-      <a className="landing-nav-guide" href="#how-it-works">{t('How it works')}</a>
-      <nav aria-label="Account">
-        <Link className="landing-ghost" href="/sign-in">{t('Sign in')}</Link>
-        <Link className="landing-pill" href="/sign-up">{t('Create an account')} <ArrowUpRight size={15} aria-hidden="true" /></Link>
-      </nav>
-    </header>
+    <PublicHeader language={language} />
     <main className="landing-track">
       <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-hero-copy">
-          <p className="landing-location">JAMSHEDPUR, JHARKHAND</p>
-          <h1 id="landing-title">{intro?.[0] ?? <>Find local crews <br className="landing-desktop-break" />and <em>shifts.</em></>}</h1>
-          <p>{intro?.[1] ?? 'Find people for your next job or pick up a shift close to home.'}</p>
-          <div className="landing-actions">
-            <Link className="landing-pill" href="/sign-up">{t('Create an account')} <ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <a href="#how-it-works">{t('How it works')} <ArrowDown size={15} aria-hidden="true" /></a>
-          </div>
+        <p className="landing-location">BUILT FOR JAMSHEDPUR</p>
+        <h1 id="landing-title">{intro?.[0] ?? <>The right people.<br />Right when you need them.</>}</h1>
+        <p>{intro?.[1] ?? 'Find local workers for your business, events and everyday staffing needs.'}</p>
+        <div className="landing-actions">
+          <Link className="landing-pill" href="/sign-up?role=customer">Hire workers <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <a className="landing-ghost" href="#find-work">Find work</a>
         </div>
-        <div className="landing-gallery" aria-label="Scenes from local shift work">
-          <div className="landing-photo landing-photo-loading">
-            <Image src="/landing/loading.webp" alt="Crew unloading boxes at a delivery truck" fill sizes="(max-width: 720px) 48vw, 290px" priority />
-          </div>
-          <div className="landing-photo landing-photo-event">
-            <Image src="/landing/event.webp" alt="Event crew setting up an outdoor venue" fill sizes="(max-width: 720px) 48vw, 290px" />
-          </div>
-          <div className="landing-photo landing-photo-worker">
-            <Image src="/landing/worker.webp" alt="Logistics worker at a loading area" fill sizes="(max-width: 720px) 24vw, 155px" />
-          </div>
-        </div>
+        <a className="landing-how" href="#how-it-works">{t('How it works')}</a>
+      </section>
+      <section className="landing-process" aria-labelledby="staffing-types">
+        <h2 id="staffing-types">Whatever the job, find your crew.</h2>
+        <ul className="landing-categories">
+          {categories.map(([Icon, label]) => <li key={label}><Icon size={23} aria-hidden="true" />{label}</li>)}
+        </ul>
       </section>
       <section className="landing-process" id="how-it-works">
-        <h2>From a job to <em>a crew.</em></h2>
-        <div className="landing-steps">
-          {steps.map(([title, description]) => <article key={title}>
-            <h3>{t(title)}</h3><p>{description}</p>
-          </article>)}
-        </div>
+        <h2>Staffing without the hassle.</h2>
+        <ol className="landing-steps">
+          {steps.map(([title, description]) => <li key={title}>
+            <h3>{title}</h3><p>{description}</p>
+          </li>)}
+        </ol>
+        <p className="landing-pricing"><strong>How pricing works.</strong> You set the pay per worker. Your estimate adds up the pay across roles and shifts, plus any operator fee shown before you submit.</p>
       </section>
-      <div className="landing-signature">
-        <FluidType lines={['CrewLocal']} colors={monochrome} outline="rgba(238,238,238,0.8)" />
-      </div>
+      <section className="landing-process landing-worker" id="find-work">
+        <div>
+          <h2>Find shifts close to home.</h2>
+          <p>Browse jobs by area and shift date. Check the hours and pay before you apply. If you receive an offer, you choose whether to accept it.</p>
+        </div>
+        <Link className="landing-pill" href="/sign-up?role=worker">Join as a worker <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      </section>
     </main>
-    <footer className="landing-footer landing-track"><span>CrewLocal · Jamshedpur</span><Link href="/sign-in">{t('Sign in')}</Link></footer>
+    <footer className="landing-footer landing-track"><span>CrewLocal · Jamshedpur</span><div className="landing-actions"><InstallControl homepage /></div></footer>
   </div>;
 }

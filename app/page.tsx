@@ -161,7 +161,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         </nav>}
       </div>
       {feed && <FeedFilters areas={areas} area={area} category={category} date={date} />}
-      {visible.length === 0 && <div className="empty">{rooms ? <LockKeyhole /> : <ClipboardList />}<p>{rooms ? 'Your job rooms appear when the full crew confirms.' : myApplications ? 'Your applications appear here after you express interest.' : worker ? area || category || date ? 'No shifts match these filters.' : 'No shifts are available right now.' : jobs.length ? 'No jobs match this filter.' : customer ? 'You haven’t posted any jobs yet.' : 'No staffing requests yet. New jobs will appear here.'}</p>{myApplications && <Link className="button primary" href="/">Browse jobs</Link>}</div>}
+      {visible.length === 0 && <div className="empty">{rooms ? <LockKeyhole /> : <ClipboardList />}<p>{rooms ? 'Your job rooms appear when a worker confirms.' : myApplications ? 'Your applications appear here after you express interest.' : worker ? area || category || date ? 'No shifts match these filters.' : 'No shifts are available right now.' : jobs.length ? 'No jobs match this filter.' : customer ? 'You haven’t posted any jobs yet.' : 'No staffing requests yet. New jobs will appear here.'}</p>{myApplications && <Link className="button primary" href="/">Browse jobs</Link>}</div>}
       <div className="job-grid">
         {visible.map(job => <JobCard key={job.id} job={job}>
           {account.role === 'Operator' && staffingOpen(job) && <a className="button secondary" href={shareJob(job.title, job.area)}>Share job on WhatsApp</a>}
@@ -229,7 +229,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             {job.reviewStatus === 'approved' && <p className="availability">{jobCompleted(job)
               ? 'Shifts are closed. Open your bill for the settlement status.'
               : job.room ? 'Open the job room for reporting details and the current roster.'
-              : staffingOpen(job) ? 'The operator will offer slots and track confirmations. The room opens when the crew is ready.'
+              : staffingOpen(job) ? 'The operator will offer slots and track confirmations. The room opens when the first worker confirms.'
               : 'The operator will record attendance and close the shifts.'}</p>}
             {job.reviewReason && <p>{job.reviewReason}</p>}
             {job.reviewStatus === 'pending' && <p>The operator will review your job before workers can see it.</p>}

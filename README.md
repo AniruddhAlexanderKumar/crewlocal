@@ -39,7 +39,7 @@ Sign in through the same sign-in page. Public signup accepts only Customer or Wo
 1. **Post a job** starts with one shift and one crew role. Set the task, category, area, IST shift times, headcount, and INR pay per worker. Open **Add roles or shifts** to define more shifts or roles, each with its own headcount, pay, and optional skill requirements. Review the staffing breakdown before posting. Each job has one site. Put the exact location in the private address field.
 2. Workers can browse before completing **My profile**. The feed groups openings by job and filters by area, category, or IST shift start date. Workers can express interest once per role and shift after adding a display name and primary work area. **My applications** shows each application and offer with the role and shift time.
 3. The operator offers slots by role and shift. An outstanding offer reserves one slot for that role. Declining releases it. Workers can express interest in overlapping shifts, but the server blocks overlapping offers and confirmations, including across jobs. Back-to-back shifts are allowed.
-4. The final confirmation creates one private job room in the same transaction once all roles in all shifts are filled. The posting customer, operator, and confirmed workers can see the exact address, reporting instructions, and crew display names grouped by shift and role. Account emails stay private.
+4. The first confirmation creates one private onboarding room in the same transaction. Later confirmed workers join the same room. The crew becomes ready once all roles in all shifts are filled. The posting customer, operator, and confirmed workers can see the exact address, reporting instructions, and crew display names grouped by shift and role. Account emails stay private.
 
 On startup, existing jobs become one shift with a **Crew member** role. Headcount, pay, skills, applications, offers, confirmations, and room links carry forward. Older jobs without a category display as **Other**. If an older booking already has overlapping offers, those offers are preserved and the worker must decline a conflicting offer before accepting the other. Previously confirmed bookings stay confirmed.
 
@@ -49,7 +49,7 @@ In **My applications**, a confirmed worker can expand **Withdraw from assignment
 
 The customer and operator see **Replacement needed** on the affected role and its confirmed count. Workers can apply when a slot is available, and the operator can offer it to an eligible applicant for that role and shift. A pending offer holds the slot, a decline releases it, and an accepted offer restores coverage.
 
-An existing room keeps its URL and shows the current roster and staffing status. A withdrawn worker keeps access only while confirmed for another assignment on that job. A replacement gains access on confirmation. A job that has never been fully staffed opens its first room only after every slot is confirmed.
+An existing room keeps its URL and shows the current roster and staffing status. A withdrawn worker keeps access only while confirmed for another assignment on that job. A replacement gains access on confirmation. The group can coordinate while staffing is still in progress.
 
 ## Attendance and shift closeout
 
@@ -129,8 +129,6 @@ CrewLocal uses TypeScript with shared styles in `app/style.css`. The Depot job s
 
 If you adopt Tailwind for future components, install `tailwindcss`, `@tailwindcss/postcss`, and `postcss`. Configure the Tailwind PostCSS plugin, add `@import "tailwindcss";` to your global stylesheet, then run `npx shadcn@latest init`. Review the generated styling and choose `components/ui` for shared UI.
 
-The signed-out homepage uses the FluidType WebGL wordmark in `components/ui`. It uses inline shaders and system fonts. The CrewLocal name stays visible as ordinary text when WebGL is unavailable or reduced motion is enabled.
-
 ### Language selection
 
-CrewLocal asks for a language on the first visit and remembers it in a browser cookie. Use the globe button to change it. Hindi, Bengali, Odia, Urdu, Punjabi, Bhojpuri, Maithili, and Magahi cover the landing intro, shared navigation, and common account and job labels. Untranslated messages use English. Ho, Mundari, Nagpuri (Sadri), Khortha, and Kurmali are selectable with an English fallback until their translation catalogs are available.
+CrewLocal opens in English by default. Use the language button to change it. The browser remembers your choice. Hindi, Bengali, Odia, Urdu, Punjabi, Bhojpuri, Maithili, and Magahi cover the landing intro, shared navigation, and common account and job labels. Untranslated messages use English. Ho, Mundari, Nagpuri (Sadri), Khortha, and Kurmali are selectable with an English fallback until their translation catalogs are available.

@@ -1,3 +1,4 @@
+import { getTranslator } from '../../../lib/language-server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { db } from '../../../lib/database.mjs';
@@ -7,6 +8,7 @@ import { transaction } from '../../../lib/transaction';
 import { Shell } from '../../ui';
 
 export default async function LaunchStatus() {
+  const t = await getTranslator();
   const account = await requireAccount();
   if (account.role !== 'Operator') notFound();
 
@@ -21,8 +23,8 @@ export default async function LaunchStatus() {
 
   return <Shell account={account} current="pilot">
     <div className="form-heading">
-      <Link className="back-link" href="/pilot">Pilot desk</Link>
-      <h1>Launch status</h1>
+      <Link className="back-link" href="/pilot">{t('Pilot desk')}</Link>
+      <h1>{t('Launch status')}</h1>
     </div>
     <section className="room-panel" aria-label="Launch counts">
       <dl className="money-totals">

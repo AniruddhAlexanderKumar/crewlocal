@@ -200,7 +200,7 @@ export function getRoom(account: Account, id: number) {
       LEFT JOIN worker_profiles ON worker_profiles.worker = worker.id
       ${applicationJoins} WHERE jobs.id = ? AND status = 'confirmed' AND ${shiftNotCancelled} ORDER BY name, worker.id`).all(id) as
       (Pick<Account, 'name' | 'id'> & { requirement: number })[];
-    const reporting = db().prepare('SELECT address, instructions FROM jobs WHERE id = ?').get(id) as { address: string; instructions: string };
+    const reporting = db().prepare('SELECT jobs.address, jobs.instructions, user.name AS requester FROM jobs JOIN user ON user.id = jobs.owner WHERE jobs.id = ?').get(id) as { address: string; instructions: string; requester: string };
     return { job, crew, ...reporting };
   }, 'read');
 }
@@ -440,10 +440,17 @@ export function perform(account: Account, form: FormData) {
         if (status === 'confirmed') {
           const filled = job.shifts.every(segment => segment.cancelledAt || segment.roles.every(requirement =>
             requirement.confirmed + Number(requirement.id === role.id) >= requirement.needed));
-          if (!job.room && filled) {
+          if (!job.room) {
             db().prepare('INSERT INTO rooms (job) VALUES (?)').run(id);
-            notifyRoomReady(id, job.owner);
-          } else if (job.room) {
+            if (!filled) notify(job.owner, 'room-access', 'room-opened:' + id, id);
+          }
+          // Rooms created before early onboarding opened only after full staffing.
+          const previouslyReady = filled && job.room !== null && db().prepare(
+            'SELECT 1 WHERE EXISTS (SELECT 1 FROM notifications WHERE recipient = ? AND eventKey = ?) ' +
+            'OR NOT EXISTS (SELECT 1 FROM notifications WHERE recipient = ? AND eventKey = ?)',
+          ).get(job.owner, 'room-ready:' + id, job.owner, 'room-opened:' + id);
+          if (filled && !previouslyReady) notifyRoomReady(id, job.owner);
+          else {
             if (!hadRoomAccess) notify(worker, 'room-access', `room-access:${role.id}:${worker}`, id, role.id);
             if (filled) notify(job.owner, 'coverage-restored', `coverage:${role.id}:${worker}`, id, role.id);
           }

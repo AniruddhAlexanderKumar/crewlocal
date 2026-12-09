@@ -1,3 +1,4 @@
+import { getTranslator } from '../../lib/language-server';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { requireAccount } from '../../lib/session';
@@ -19,6 +20,7 @@ function JobScope({ job }: { job: Job }) {
 }
 
 export default async function PilotDesk({ searchParams }: { searchParams: Promise<{ error?: string; status?: string }> }) {
+  const t = await getTranslator();
   const account = await requireAccount();
   if (account.role !== 'Operator') notFound();
   const { error, status } = await searchParams;
@@ -37,8 +39,8 @@ export default async function PilotDesk({ searchParams }: { searchParams: Promis
     JOIN jobs ON jobs.id = settlements.job WHERE settlements.finalizedAt IS NULL ORDER BY jobs.id DESC`).all() as { id: number; title: string; needsReview: number }[];
   const resolved = status === 'resolved';
   return <Shell account={account} current="pilot">
-    <div className="form-heading"><h1>Pilot desk</h1><p>Review new jobs, handle cancellations, and resolve private reports.</p></div>
-    <nav className="filters" aria-label="Pilot desk sections"><Link href="/pilot/status">Launch status</Link><a href="#review">Job review</a><a href="#staffing">Staffing gaps</a><a href="#attendance">Attendance</a><a href="#settlements">Settlements</a><a href="#cancellations">Cancellations</a><a href="#issues">Issues</a></nav>
+    <div className="form-heading"><h1>{t('Pilot desk')}</h1><p>Review new jobs, handle cancellations, and resolve private reports.</p></div>
+    <nav className="filters" aria-label="Pilot desk sections"><Link href="/pilot/status">{t('Launch status')}</Link><a href="#review">Job review</a><a href="#staffing">Staffing gaps</a><a href="#attendance">Attendance</a><a href="#settlements">Settlements</a><a href="#cancellations">Cancellations</a><a href="#issues">Issues</a></nav>
     {error && <p className="alert" role="alert">{error}</p>}
     <section className="job-section" id="review"><h2>Job review queue</h2>
       {!pending.length && <p>No jobs awaiting review.</p>}

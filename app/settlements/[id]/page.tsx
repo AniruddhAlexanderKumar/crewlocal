@@ -1,3 +1,4 @@
+import { getTranslator } from '../../../lib/language-server';
 import { randomUUID } from 'node:crypto';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -157,6 +158,7 @@ function OperatorSettlement({ data }: { data: OperatorData }) {
 export default async function SettlementPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }>;
 }) {
+  const t = await getTranslator();
   const account = await activeAccount();
   const job = Number((await params).id);
   const data = account && Number.isSafeInteger(job) && job > 0 && getSettlement(account, job);
@@ -167,7 +169,7 @@ export default async function SettlementPage({ params, searchParams }: {
       <Link href={data.role === 'Worker' ? '/?view=applications' : '/'} className="back-link">
         {data.role === 'Operator' ? 'Staffing desk' : data.role === 'Worker' ? 'My applications' : 'My jobs'}
       </Link>
-      <h1>{data.role === 'Operator' ? 'Settlement' : data.role === 'Worker' ? 'My payouts' : 'Customer bill'}</h1>
+      <h1>{t(data.role === 'Operator' ? 'Settlement' : data.role === 'Worker' ? 'My payouts' : 'Customer bill')}</h1>
       <p>{data.role === 'Operator' ? data.record.title : data.title}</p>
     </div>
     {data.role === 'Operator' && error && <p className="alert" role="alert">{error}</p>}

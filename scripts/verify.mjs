@@ -134,9 +134,10 @@ async function verify() {
   await start();
   checkEmpty();
   const firstVisit = await (await fetch(base + '/')).text();
-  assert.match(firstVisit, /<h1>Choose your language<\/h1>/);
-  assert.doesNotMatch(firstVisit, /class="crew-landing"/);
-  assert.match((await page('')).html, /Find local crews.*and .*shifts/);
+  assert.match(firstVisit, /The right people/);
+  assert.match(firstVisit, /class="crew-landing"/);
+  assert.doesNotMatch(firstVisit, /class="language-entry"/);
+  assert.match((await page('')).html, /The right people/);
   assert.equal((await requestForm('action', '', 'post')).headers.get('location'), '/sign-in');
   console.log('PASS fresh migrations and restart leave users, jobs, applications, offers, rooms and sessions empty');
 
@@ -210,7 +211,7 @@ async function bookingChecks(db) {
   const signedOut = await requestForm('account', signoutAccount, 'sign-out');
   assert.equal(signedOut.headers.get('location'), '/sign-in');
   assert.match(signedOut.headers.getSetCookie().join(' '), /Max-Age=0/i);
-  assert.match((await page(signoutAccount)).html, /Find local crews.*and .*shifts/);
+  assert.match((await page(signoutAccount)).html, /The right people/);
   console.log('PASS public operator role rejected; email normalization and uniqueness, hashed passwords, CLI operator, sign-in, sign-out and empty states');
 
   async function checkPrivate(job) {
@@ -332,10 +333,18 @@ async function bookingChecks(db) {
   await submit(operator, 'offer', { job: trio, worker: meeraId }, /no available slots/i);
   await submit(operator, 'instructions', { job: trio, instructions: 'Meet beside the blue gate at 08:45.' });
   await Promise.all([ravi, priya].map(cookie => submit(cookie, 'confirm', { job: trio })));
-  assert.equal(roomCount(trio), 0);
+  assert.equal(roomCount(trio), 1);
   assert.equal(count(trio, 'confirmed'), 2);
   assert.match((await page(customer)).html, /2 of 3 confirmed/);
-  assert.equal((await page(operator, roomURL(trio))).status, 404);
+  assert.equal((await page(operator, roomURL(trio))).status, 200);
+  const onboarding = (await page(customer, roomURL(trio))).html;
+  assert.match(onboarding, /Onboarding crew/);
+  assert.match(onboarding, /Requested by.*Booking Customer/);
+  assert.doesNotMatch(onboarding, /Crew ready/);
+  assert.equal((await messages(ravi, trio)).status, 200);
+  assert.equal((await messages(arjun, trio)).status, 404);
+  assert.equal((await messages(meera, trio)).status, 404);
+  assert.equal(alerts(trio, 'room-ready').length, 0);
   await Promise.all([submit(arjun, 'confirm', { job: trio }), submit(arjun, 'confirm', { job: trio })]);
   assert.equal(roomCount(trio), 1);
   const crewAlerts = alerts(trio, 'room-ready');
@@ -389,7 +398,7 @@ async function bookingChecks(db) {
     await Promise.all(workers.map(worker => submit(operator, 'offer', { job: large, worker })));
     await Promise.all(cookies.slice(0, 39).map(cookie => submit(cookie, 'confirm', { job: large })));
     assert.equal(count(large, 'confirmed'), 39);
-    assert.equal(roomCount(large), 0);
+    assert.equal(roomCount(large), 1);
     await submit(cookies[39], 'confirm', { job: large });
     assert.equal(count(large, 'confirmed'), 40);
     assert.equal(roomCount(large), 1);
@@ -502,7 +511,7 @@ async function bookingChecks(db) {
     if (index !== 7) await submit(member.cookie, 'confirm', { job: singleShift, requirement });
   }
   assert.equal(count(singleShift, 'confirmed'), 7);
-  assert.equal(roomCount(singleShift), 0);
+  assert.equal(roomCount(singleShift), 1);
   assert.match((await page(customer)).html, /1 of 2 confirmed/);
   await submit(eight[7].cookie, 'confirm', { job: singleShift, requirement: supervisors });
   assert.equal(roomCount(singleShift), 1);
@@ -521,7 +530,7 @@ async function bookingChecks(db) {
   await assign(twoShift, afternoon, eight[1]);
   assert.equal(roomCount(twoShift), 0);
   await submit(ravi, 'confirm', { job: twoShift, requirement: morning });
-  assert.equal(roomCount(twoShift), 0);
+  assert.equal(roomCount(twoShift), 1);
   await Promise.all([
     submit(ravi, 'confirm', { job: twoShift, requirement: morning }),
     submit(priya, 'confirm', { job: twoShift, requirement: afternoon }),
@@ -729,7 +738,7 @@ async function bookingChecks(db) {
   await submit(operator, 'offer', { job: incomplete, worker: priyaId });
   await submit(operator, 'offer', { job: incomplete, worker: meeraId });
   await submit(priya, 'confirm', { job: incomplete });
-  assert.equal(roomCount(incomplete), 0);
+  assert.equal(roomCount(incomplete), 1);
   await submit(meera, 'confirm', { job: incomplete });
   assert.equal(roomCount(incomplete), 1);
   const accessAlert = alerts(incomplete, 'room-ready').find(alert => alert.recipient === priyaId);
@@ -879,7 +888,7 @@ async function bookingChecks(db) {
   assert.equal((await openAlert(priya, expired.id)).location, '/?view=applications#assignment-' + loader);
   assert.match((await page(priya, '/notifications')).html, /Short first shift.*Offer expired/);
   await submit(operator, 'offer', { job: shortJob, requirement: later, worker: priyaId });
-  assert.equal(roomCount(shortJob), 0);
+  assert.equal(roomCount(shortJob), 1);
   assert.equal((await page(operator, '/attendance/' + shortJob)).status, 200);
   await submit(operator, 'no-show', firstWorker);
   await submit(operator, 'check-in', firstSupervisor);
@@ -897,7 +906,7 @@ async function bookingChecks(db) {
   await submit(priya, 'confirm', { job: shortJob, requirement: later });
   await assign(shortJob, later, eight[2]);
   await submit(arjun, 'confirm', { job: shortJob, requirement: later });
-  assert.equal(roomCount(shortJob), 0);
+  assert.equal(roomCount(shortJob), 1);
   setShiftTimes(laterShift, ist(-30), ist(-1));
   const laterArjun = { job: shortJob, shift: laterShift, requirement: later, worker: arjunId };
   await submit(operator, 'check-in', laterArjun);
@@ -907,7 +916,7 @@ async function bookingChecks(db) {
   assert.equal(eventsFor(firstSupervisor).at(-1).status, 'checked_out');
   assert.equal(eventsFor(laterArjun).at(-1).status, 'checked_out');
   assert.match((await page(operator, '/attendance/' + shortJob)).html, /Completed/);
-  assert.equal(roomCount(shortJob), 0);
+  assert.equal(roomCount(shortJob), 1);
 
   const blocked = { job: split, shift: shiftId(split, 'Morning'), requirement: firstAssignment, worker: raviId };
   setShiftTimes(blocked.shift, ist(-60), ist(-30));

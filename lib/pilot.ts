@@ -1,6 +1,6 @@
 import { db } from './database.mjs';
 import { notify, notifyRoomReady } from './coordination';
-import { listJobs, shiftIsUpcoming, type Account } from './db';
+import { crewReady, listJobs, shiftIsUpcoming, type Account } from './db';
 import { createSettlements } from './settlement-schema.mjs';
 import { transaction } from './transaction';
 
@@ -145,9 +145,9 @@ export function performPilot(account: Account, form: FormData) {
     const key = 'cancel:' + fresh.map(shift => shift.id).sort((a, b) => a - b).join(',');
     for (const recipient of recipients) notify(recipient, 'cancellation', key, jobId);
     const remainder = job.shifts.filter(shift => !shift.cancelledAt && !fresh.some(cancelled => cancelled.id === shift.id));
-    if (!job.room && job.reviewStatus === 'approved' && remainder.some(shift => !shift.closedAt) &&
+    if (!crewReady(job) && job.reviewStatus === 'approved' && remainder.some(shift => !shift.closedAt) &&
         remainder.every(shift => shift.roles.every(role => role.confirmed >= role.needed))) {
-      db().prepare('INSERT INTO rooms (job) VALUES (?)').run(jobId);
+      db().prepare('INSERT OR IGNORE INTO rooms (job) VALUES (?)').run(jobId);
       notifyRoomReady(jobId, job.owner);
     }
     createSettlements(db(), jobId);

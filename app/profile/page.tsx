@@ -1,3 +1,4 @@
+import { getTranslator } from '../../lib/language-server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getWorkerProfile } from '../../lib/db';
@@ -6,13 +7,14 @@ import { requireAccount } from '../../lib/session';
 import { Shell } from '../ui';
 
 export default async function Profile({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
+  const t = await getTranslator();
   const account = await requireAccount();
   if (account.role !== 'Worker') redirect('/');
   const profile = getWorkerProfile(account);
   const { error, saved } = await searchParams;
 
   return <Shell account={account} current="profile">
-    <div className="form-heading"><Link href="/" className="back-link">Browse jobs</Link>
+    <div className="form-heading"><Link href="/" className="back-link">{t('Browse jobs')}</Link>
       <h1>My worker profile</h1>
       <p>To apply, add your display name and primary work area. The operator can see your profile after you apply.</p>
     </div>

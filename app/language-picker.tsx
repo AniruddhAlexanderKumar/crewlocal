@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Globe2 } from 'lucide-react';
 import { hasTranslations, languageCookie, languages, translate, type Language } from '../lib/languages';
 
-export function LanguagePicker({ language }: { language?: Language }) {
+export function LanguagePicker({ language, compact = false }: { language: Language; compact?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [choice, setChoice] = useState<Language | undefined>(language);
 
@@ -19,7 +19,7 @@ export function LanguagePicker({ language }: { language?: Language }) {
     <form onSubmit={event => { event.preventDefault(); apply(); }}>
       <div className="language-heading">
         <Globe2 size={24} aria-hidden="true" />
-        {language ? <h2 id="language-title">Choose your language</h2> : <h1>Choose your language</h1>}
+        <h2 id={compact ? "landing-language-title" : "language-title"}>Choose your language</h2>
         <p>अपनी भाषा चुनें · আপনার ভাষা বেছে নিন</p>
       </div>
       <fieldset className="language-options" aria-label="Language options">
@@ -33,24 +33,17 @@ export function LanguagePicker({ language }: { language?: Language }) {
         ? 'CrewLocal will remember your choice. This language currently uses the English interface.'
         : 'Some screens and messages are still in English.'}</p>
       <div className="language-actions">
-        {language && <button type="button" className="button secondary" onClick={() => dialog.current?.close()}>Cancel</button>}
+        <button type="button" className="button secondary" onClick={() => dialog.current?.close()}>Cancel</button>
         <button className="button primary" disabled={!choice}>Continue</button>
       </div>
     </form>
   );
 
-  if (!language) return <main className="language-entry" dir="ltr">
-    <div className="language-dialog language-entry-panel">
-      <p className="language-entry-brand">CrewLocal</p>
-      {form}
-    </div>
-  </main>;
-
   return <>
-    <button type="button" className="language-trigger" onClick={() => {
+    <button type="button" className={compact ? "landing-language landing-ghost" : "language-trigger"} aria-label={translate(language, "Language")} onClick={() => {
       setChoice(language);
       dialog.current?.showModal();
-    }} aria-haspopup="dialog"><Globe2 size={17} aria-hidden="true" />{translate(language, 'Language')}</button>
-    <dialog ref={dialog} className="language-dialog" dir="ltr" aria-labelledby="language-title">{form}</dialog>
+    }} aria-haspopup="dialog"><Globe2 size={17} aria-hidden="true" />{compact ? language.toUpperCase() + ' ▾' : translate(language, 'Language')}</button>
+    <dialog ref={dialog} className="language-dialog" dir="ltr" aria-labelledby={compact ? "landing-language-title" : "language-title"}>{form}</dialog>
   </>;
 }

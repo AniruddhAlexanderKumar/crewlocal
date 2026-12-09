@@ -1,3 +1,4 @@
+import { getTranslator } from '../../../lib/language-server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { attendanceLabels, formatAttendanceTime, istInputValue, shiftInstant } from '../../../lib/attendance';
@@ -68,6 +69,7 @@ export default async function AttendancePage({ params, searchParams }: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
+  const t = await getTranslator();
   const account = await activeAccount();
   const id = Number((await params).id);
   const data = account && Number.isSafeInteger(id) && operatorAttendance(account, id);
@@ -77,7 +79,7 @@ export default async function AttendancePage({ params, searchParams }: {
   return <Shell account={account} current="jobs">
     <div className="form-heading">
       <Link href="/" className="back-link">Staffing desk</Link>
-      <h1>Attendance</h1><p>{job.title}</p>
+      <h1>{t('Attendance')}</h1><p>{job.title}</p>
       {jobCompleted(job) && <span className="badge ready completion-badge">Completed</span>}
     </div>
     {error && <p role="alert" className="alert">{error}</p>}

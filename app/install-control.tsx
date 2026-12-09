@@ -1,26 +1,66 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Download } from 'lucide-react';
 
 interface InstallEvent extends Event {
   prompt(): Promise<void>;
 }
 
-export function InstallControl() {
+const InstallContext = createContext<{ installed: boolean; prompt?: () => void }>({ installed: false });
+
+export function InstallProvider({ children }: { children: ReactNode }) {
   const [install, setInstall] = useState<InstallEvent>();
+  const [installed, setInstalled] = useState(false);
+
   useEffect(() => {
-    function offer(event: Event) {
+    const standalone = window.matchMedia('(display-mode: standalone)');
+    const ios = navigator as Navigator & { standalone?: boolean };
+    const sync = () => setInstalled(standalone.matches || ios.standalone === true);
+    const complete = () => { setInstalled(true); setInstall(undefined); };
+    const offer = (event: Event) => {
       event.preventDefault();
       setInstall(event as InstallEvent);
-    }
+    };
+    sync();
+    standalone.addEventListener('change', sync);
+    window.addEventListener('appinstalled', complete);
     window.addEventListener('beforeinstallprompt', offer);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-    return () => window.removeEventListener('beforeinstallprompt', offer);
+    return () => {
+      standalone.removeEventListener('change', sync);
+      window.removeEventListener('appinstalled', complete);
+      window.removeEventListener('beforeinstallprompt', offer);
+    };
   }, []);
 
-  if (!install) return null;
-  return <button className="button secondary" type="button" onClick={() => {
+  const prompt = install && (() => {
     setInstall(undefined);
     void install.prompt().catch(() => {});
-  }}>Install CrewLocal</button>;
+  });
+  return <InstallContext.Provider value={{ installed, prompt }}>{children}</InstallContext.Provider>;
+}
+
+export function InstallControl({ homepage = false }: { homepage?: boolean }) {
+  const { installed, prompt } = useContext(InstallContext);
+  const [showHelp, setShowHelp] = useState(false);
+
+  if (installed || (!homepage && !prompt)) return null;
+  return <>
+    <button className={homepage ? 'landing-ghost landing-install-button' : 'button secondary'} type="button"
+      aria-expanded={!prompt && homepage ? showHelp : undefined}
+      aria-controls={!prompt && homepage ? 'homepage-install-help' : undefined}
+      onClick={() => {
+        if (prompt) {
+          setShowHelp(false);
+          prompt();
+        } else setShowHelp(!showHelp);
+      }}>
+      <Download size={16} aria-hidden="true" /> Install CrewLocal
+    </button>
+    {homepage && <div id="homepage-install-help" className="landing-install-help" hidden={!showHelp || !!prompt}>
+      <p><strong>iPhone or iPad</strong> · In Safari, tap Share, then Add to Home Screen.</p>
+      <p><strong>Android or desktop</strong> · Open your browser menu and choose Install app or Add to Home screen, if available.</p>
+    </div>}
+  </>;
 }

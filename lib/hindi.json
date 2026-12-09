@@ -701,5 +701,21 @@
   "کام کی تفصیلات": "यह ठीक है",
   "کام کے نجی کمرے": "کام کے نجی کمرے",
   "گاہک کا بل": "ठीक है",
-  "یہ کیسے کام کرتا ہے": "یہ کیسے کام کرتا ہے"
+  "یہ کیسے کام کرتا ہے": "یہ کیسے کام کرتا ہے",
+  "Continue with phone number": "फ़ोन नंबर से जारी रखें",
+  "Continue with email": "ईमेल से जारी रखें",
+  "Phone number": "फ़ोन नंबर",
+  "Include the country code, such as +91 for India.": "देश का कोड शामिल करें, जैसे भारत के लिए +91।",
+  "Send SMS code": "एसएमएस कोड भेजें",
+  "We sent a code to": "हमने इस नंबर पर कोड भेजा है",
+  "SMS code": "एसएमएस कोड",
+  "Change number or request a new code": "नंबर बदलें या नया कोड माँगें",
+  "Phone sign-in is temporarily unavailable.": "फ़ोन से साइन इन अभी उपलब्ध नहीं है।",
+  "Enter a phone number with its country code.": "देश के कोड के साथ फ़ोन नंबर डालें।",
+  "Enter the six-digit SMS code.": "छह अंकों का एसएमएस कोड डालें।",
+  "Enter your name and choose Customer or Worker.": "अपना नाम डालें और ग्राहक या कर्मचारी चुनें।",
+  "This number already has an account. Sign in instead.": "इस नंबर से खाता पहले से बना है। साइन इन करें।",
+  "This number has no phone account. Create an account first.": "इस नंबर से कोई खाता जुड़ा नहीं है। पहले खाता बनाएँ।",
+  "Could not send an SMS code. Check your number and try again.": "एसएमएस कोड भेजा नहीं जा सका। नंबर जाँचें और फिर कोशिश करें।",
+  "The SMS code is incorrect or expired.": "एसएमएस कोड गलत है या उसकी अवधि समाप्त हो गई है।"
 }

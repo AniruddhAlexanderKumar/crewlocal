@@ -1,9 +1,19 @@
 import { getTranslator } from '../lib/language-server';
 import Link from 'next/link';
+import { PhoneAccountForm } from './phone-account-form';
+import { phoneAuthEnabled } from '../lib/phone-auth.mjs';
 import { Brand } from './ui';
 
-export async function AccountForm({ signup = false, error, created, initialRole }: { signup?: boolean; error?: string; created?: boolean; initialRole?: "Customer" | "Worker" }) {
+export async function AccountForm({ signup = false, error, created, initialRole, phone }: { phone?: boolean; signup?: boolean; error?: string; created?: boolean; initialRole?: "Customer" | "Worker" }) {
   const t = await getTranslator();
+  const canUsePhone = phoneAuthEnabled();
+  const usePhone = canUsePhone && phone;
+  const currentPath = signup ? '/sign-up' : '/sign-in';
+  const switchParams = new URLSearchParams();
+  if (!usePhone) switchParams.set('method', 'phone');
+  if (initialRole) switchParams.set('role', initialRole.toLowerCase());
+  const switchHref = currentPath + (switchParams.size ? '?' + switchParams : '');
+  const otherMethod = usePhone ? '?method=phone' : '';
   return <main className="auth-screen">
     <Brand />
     <div className="form-heading">
@@ -12,7 +22,7 @@ export async function AccountForm({ signup = false, error, created, initialRole 
     </div>
     {created && <p className="notice" role="status">{t("Account created. Sign in with your email and password.")}</p>}
     {error && <p className="alert" role="alert">{t(error)}</p>}
-    <form className="job-form" method="post" action="/api/account">
+    {usePhone ? <PhoneAccountForm signup={signup} initialRole={initialRole} /> : <form className="job-form" method="post" action="/api/account">
       <input type="hidden" name="action" value={signup ? 'sign-up' : 'sign-in'} />
       {signup && <label>{t('Name')}<input name="name" autoComplete="name" required maxLength={100} /></label>}
       <label>{t('Email')}<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
@@ -22,7 +32,8 @@ export async function AccountForm({ signup = false, error, created, initialRole 
         <option value="Customer">{t('Customer')}</option><option value="Worker">{t('Worker')}</option>
       </select></label>}
       <button className="button primary">{signup ? t('Create an account') : t('Sign in')}</button>
-    </form>
-    <p className="account-link">{signup ? <>{t("Already have an account?")} <Link href="/sign-in">{t('Sign in')}</Link></> : <>{t("New to The Crew People?")} <Link href="/sign-up">{t('Create an account')}</Link></>}</p>
+    </form>}
+    {canUsePhone && <p className="account-link"><Link href={switchHref}>{usePhone ? t('Continue with email') : t('Continue with phone number')}</Link></p>}
+    <p className="account-link">{signup ? <>{t("Already have an account?")} <Link href={'/sign-in' + otherMethod}>{t('Sign in')}</Link></> : <>{t("New to The Crew People?")} <Link href={'/sign-up' + otherMethod}>{t('Create an account')}</Link></>}</p>
   </main>;
 }

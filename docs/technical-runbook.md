@@ -148,3 +148,15 @@ For the first operator, run the operator command from this runbook in the servic
 Use HTTPS for the web app manifest and service worker. Browsers that provide a native install prompt show **Install CrewLocal**. On iOS use Safari’s Add to Home Screen option. The service worker only caches the generic offline page. To retire the service worker, first deploy a replacement at the same URL that clears the CrewLocal cache and unregisters itself, then remove its registration from the app.
 
 Set `CREWLOCAL_OPERATOR_WHATSAPP` to the operator's approved business number in international format, digits only, to show the customer contact link. Unset the variable to hide that link. CrewLocal's share action opens WhatsApp with a draft. The operator chooses whether and where to send it.
+
+## Phone sign-in and sign-up
+
+Create a Twilio Verify service with SMS and six-digit codes enabled. In Twilio, enable SMS for the destination countries you serve and keep Fraud Guard enabled. Store the following values in the app server's private environment:
+
+- `TWILIO_ACCOUNT_SID`
+- `TWILIO_AUTH_TOKEN`
+- `TWILIO_VERIFY_SERVICE_SID`
+
+For hosted libSQL, run `npm run db:migrate:hosted` with the target database credentials before enabling phone authentication. The SQLite server applies the migration when it opens its database. Restart or redeploy after configuring the variables. Both account pages show **Continue with phone number** when all three values are configured.
+
+Phone sign-up creates a Customer or Worker account after code verification. Phone sign-in uses the number verified during phone sign-up. Use email to access an existing email account or an operator account. For a deployment smoke test, use a number you control and confirm it receives a code, can create an account, and can sign in again after signing out.

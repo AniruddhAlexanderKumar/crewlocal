@@ -1,5 +1,6 @@
 import { hostedSetupRequired } from '../../../lib/pilot-runtime.mjs';
 import { authOrigin, getAuth, normalizeEmail } from '../../../lib/auth.mjs';
+import { phoneEmailDomain } from '../../../lib/phone-auth.mjs';
 import { formRedirect, privateJson, sameOrigin } from '../../../lib/forms';
 
 export async function POST(request: Request) {
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   if (signup && (!name || name.length > 100 || password.length < 12 || password.length > 128)) {
     return failure('Enter a name and a password between 12 and 128 characters.');
   }
-  if (!signout && (!email || email.length > 254 || !password || password.length > 128)) {
+  if (!signout && (!email || email.length > 254 || email.endsWith(phoneEmailDomain) || !password || password.length > 128)) {
     return failure('Enter a valid email and password.');
   }
 

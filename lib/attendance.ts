@@ -29,9 +29,11 @@ export function istInputValue(value: string | null) {
   return value ? new Date(Date.parse(value) + 330 * 60_000).toISOString().slice(0, 23) : '';
 }
 
-const ist = new Intl.DateTimeFormat('en-IN', {
-  dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Kolkata',
-});
-export function formatAttendanceTime(value: string) {
-  return ist.format(new Date(value)) + ' IST';
+const istFormats = Object.fromEntries(['en', 'hi'].map(language => [
+  language, new Intl.DateTimeFormat(language + '-IN', {
+    dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Kolkata',
+  }),
+]));
+export function formatAttendanceTime(value: string, language: 'en' | 'hi' = 'en') {
+  return istFormats[language].format(new Date(value)) + ' IST';
 }

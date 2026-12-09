@@ -1,6 +1,6 @@
 .dp-root{
   --dp-brand:#f2a93b; --dp-cream:#f6f1e7; --dp-lamp:#ffd08a;
-  --dp-asphalt-1:#5838ab; --dp-asphalt-2:#392478;
+  --dp-asphalt-1:#ff801c; --dp-asphalt-2:#121319;
   --dp-shell:#f4eee2; --dp-shell-lit:#fffdf8; --dp-glass:#2a2622; --dp-tyre:#17140f;
   --dp-slat-a:#cfc6b4; --dp-slat-b:#a99e8b;
   --dp-kraft:#c98a4b; --dp-mint:#5be9a8; --dp-forest-1:#14402f; --dp-forest-2:#0b2a1e;
@@ -115,3 +115,6 @@
   .dp-label,.dp-root[data-phase] .dp-label--go,.dp-root[data-phase] .dp-label--done{ transform:none; transition:opacity 300ms linear, visibility 300ms linear; }
   .dp-tick{ stroke-dashoffset:0; transition:none; }
 }
+
+.dp-root[data-phase="idle"] .dp-cta::before { background: var(--dp-brand); }
+.dp-root[data-phase="idle"] .dp-label--go { color: #121319; }

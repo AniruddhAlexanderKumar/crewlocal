@@ -2,7 +2,16 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CrewLocal offline</title>
-<style>body{background:#f7f7fb;color:#271647;font:1rem system-ui;margin:0;padding:2rem}main{max-width:32rem;margin:auto}a{color:#5331ab}</style>
-<main><h1>CrewLocal is offline</h1><p>Reconnect to view jobs, attendance and account information.</p><a href="/">Try again</a></main>
+<title>The Crew People offline</title>
+<style>body{background:#0c0d11;color:#121319;font:1rem system-ui;margin:0;padding:2rem}main{max-width:32rem;margin:auto}a{color:#ff801c}</style>
+<main><h1>The Crew People is offline</h1><p>Reconnect to view jobs, attendance and account information.</p><a href="/">Try again</a></main>
+<script>
+if (document.cookie.split(';').some(cookie => cookie.trim() === 'crewlocal-language=hi')) {
+  document.documentElement.lang = 'hi';
+  document.title = 'The Crew People ऑफ़लाइन है';
+  document.querySelector('h1').textContent = 'The Crew People ऑफ़लाइन है';
+  document.querySelector('p').textContent = 'काम, हाज़िरी और खाते की जानकारी देखने के लिए इंटरनेट से जुड़ें।';
+  document.querySelector('a').textContent = 'फिर कोशिश करें';
+}
+</script>
 </html>

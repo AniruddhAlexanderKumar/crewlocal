@@ -161,25 +161,25 @@ export function RoomChat({ job, completed, language }: { job: number; completed:
 
   return <section className="room-panel room-chat" aria-labelledby="conversation-heading">
     <h2 id="conversation-heading">{t('Conversation')}</h2>
-    {unavailable ? <p role="alert">You no longer have access to this conversation.</p> : <>
-      {readOnly && <p>This room is read-only.</p>}
+    {unavailable ? <p role="alert">{t("You no longer have access to this conversation.")}</p> : <>
+      {readOnly && <p>{t("This room is read-only.")}</p>}
       {older && <button type="button" className="button secondary" onClick={loadOlder} disabled={loadingOlder}>
-        {loadingOlder ? 'Loading…' : 'Load older messages'}
+        {loadingOlder ? t("Loading…") : t("Load older messages")}
       </button>}
-      {messages.length ? <ol className="chat-messages" ref={list} tabIndex={0} aria-label="Job room messages">
+      {messages.length ? <ol className="chat-messages" ref={list} tabIndex={0} aria-label={t("Job room messages")}>
         {messages.map(message => <li key={message.id}>
           <div className="notification-meta"><strong>{message.senderName}</strong><span>{t(message.senderRole)}</span>
-            <time dateTime={message.sentAt}>{formatAttendanceTime(message.sentAt)}</time>
+            <time dateTime={message.sentAt}>{formatAttendanceTime(message.sentAt, language)}</time>
           </div>
           <p>{message.body}</p>
         </li>)}
-      </ol> : <p>{loading ? 'Loading conversation…' : newest.current === null ? 'Waiting to connect to the conversation…' : 'No messages yet.'}</p>}
-      {error && <p role="alert" className="alert">{error}</p>}
+      </ol> : <p>{loading ? t("Loading conversation…") : newest.current === null ? t("Waiting to connect to the conversation…") : t("No messages yet.")}</p>}
+      {error && <p role="alert" className="alert">{t(error)}</p>}
       {!readOnly && <form className="chat-compose" onSubmit={send}>
         <label>{t('Message')}<textarea rows={3} maxLength={2000} required value={draft} readOnly={sending || !!retry}
           onChange={event => setDraft(event.target.value)} /></label>
         <button className="button primary" disabled={sending || !draft.trim()}>
-          {sending ? 'Sending…' : retry ? 'Retry send' : t('Send message')}
+          {sending ? t("Sending…") : retry ? t("Retry send") : t('Send message')}
         </button>
       </form>}
     </>}

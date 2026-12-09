@@ -394,24 +394,25 @@ try {
   assert.equal(await languagePage.locator('select[name=role]').inputValue(), 'Worker');
   const picker = languagePage.getByRole('dialog', { name: 'Choose your language' });
   await languagePage.getByRole('button', { name: 'Language' }).click();
-  assert.equal(await picker.getByRole('radio').count(), 14);
-  await picker.getByRole('radio', { name: /Bengali/ }).check();
+  assert.equal(await picker.getByRole('radio').count(), 2);
+  await picker.getByRole('radio', { name: 'हिन्दी' }).check();
   await picker.getByRole('button', { name: 'Continue' }).click();
-  await visible(languagePage.getByRole('heading', { name: 'অ্যাকাউন্ট খুলুন' }));
+  await visible(languagePage.getByRole('heading', { name: 'खाता बनाएँ' }));
   assert.equal(new URL(languagePage.url()).pathname, '/sign-up');
   assert.equal(new URL(languagePage.url()).searchParams.get('role'), 'worker');
-  assert.equal(await languagePage.locator('html').getAttribute('lang'), 'bn');
+  assert.equal(await languagePage.locator('html').getAttribute('lang'), 'hi');
   await narrow(languagePage);
   await languagePage.goto(origin + '/sign-in');
   assert.equal(await picker.isVisible(), false);
-  await languagePage.getByRole('button', { name: 'ভাষা' }).click();
-  await picker.getByRole('radio', { name: /Urdu/ }).check();
-  await picker.getByRole('button', { name: 'Continue' }).click();
-  await visible(languagePage.getByRole('heading', { name: 'سائن اِن کریں' }));
-  assert.equal(await languagePage.locator('html').getAttribute('dir'), 'rtl');
+  await languagePage.getByRole('button', { name: 'भाषा' }).click();
+  const hindiPicker = languagePage.getByRole('dialog', { name: 'अपनी भाषा चुनें' });
+  await hindiPicker.getByRole('radio', { name: 'English' }).check();
+  await hindiPicker.getByRole('button', { name: 'जारी रखें' }).click();
+  await visible(languagePage.getByRole('heading', { name: 'Sign in' }));
+  assert.equal(await languagePage.locator('html').getAttribute('lang'), 'en');
   await narrow(languagePage);
   await languageContext.close();
-  console.log('PASS language picker covers deep links, remembers the choice, and supports Urdu direction');
+  console.log('PASS language picker covers deep links, remembers the choice, and switches between English and Hindi');
 
   const pwaContext = await browser.newContext({ viewport: { width: 360, height: 800 }, ignoreHTTPSErrors: true });
   await pwaContext.addCookies([{ name: 'crewlocal-language', value: 'en', url: origin }]);
@@ -420,7 +421,7 @@ try {
   const manifest = await (await pwa.request.get(origin + '/manifest.webmanifest')).json();
   assert.equal(manifest.display, 'standalone');
   for (const icon of manifest.icons) assert.equal((await pwa.request.get(origin + icon.src)).status(), 200);
-  const homepageInstall = pwa.locator('.landing-actions').getByRole('button', { name: 'Install CrewLocal' });
+  const homepageInstall = pwa.locator('.landing-actions').getByRole('button', { name: 'Install The Crew People' });
   await visible(homepageInstall);
   await homepageInstall.click();
   await visible(pwa.getByText('iPhone or iPad', { exact: true }));
@@ -438,7 +439,7 @@ try {
   await pwa.waitForFunction(() => !!navigator.serviceWorker.controller);
   await pwaContext.setOffline(true);
   await pwa.goto(origin + '/');
-  await visible(pwa.getByRole('heading', { name: 'CrewLocal is offline' }));
+  await visible(pwa.getByRole('heading', { name: 'The Crew People is offline' }));
   await pwaContext.setOffline(false);
   await pwa.getByRole('link', { name: 'Try again' }).click();
   await visible(pwa.getByRole('heading', { name: /The right people/ }));
@@ -572,6 +573,24 @@ try {
       'SELECT COUNT(*) AS count FROM shift_cancellations WHERE shift = ?').get(shift).count, 1));
     console.log('PASS cancellation wins a race against offer acceptance across two libSQL app instances');
   }
+
+  const { default: hindi } = await import('../lib/hindi.json', { with: { type: 'json' } });
+  for (const [person, route, label] of [
+    [customer, '/post', 'Post a job'],
+    [customer, '/settlements/' + deliveryJob, 'Customer bill'],
+    [ravi, '/?view=applications', 'My applications'],
+    [ravi, deliveryRoom, 'Conversation'],
+    [operator, '/pilot', 'Pilot desk'],
+    [operator, '/attendance/' + eventJob, 'Attendance'],
+  ]) {
+    await person.context.addCookies([{ name: 'crewlocal-language', value: 'hi', url: origin }]);
+    await person.page.goto(origin + route);
+    assert.equal(await person.page.locator('html').getAttribute('lang'), 'hi');
+    await visible(person.page.getByRole('heading', { name: hindi[label], exact: true }));
+    await narrow(person.page);
+    await person.context.addCookies([{ name: 'crewlocal-language', value: 'en', url: origin }]);
+  }
+  console.log('PASS Hindi job forms, applications, room, operator desk, attendance and customer bill');
 
   await stop();
   await start();

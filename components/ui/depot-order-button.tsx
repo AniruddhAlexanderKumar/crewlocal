@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslator } from "../../app/client-language";
+
 /**
  * Depot — Animated Order Button with a Delivery Van, a free piece by Code and Chill.
  * Full version: the checkout card, delivery note and one-line re-skin: https://codeandchill.store/components/depot?utm_source=21st&utm_medium=code
@@ -122,6 +124,7 @@ export default function DepotOrderButton({
   saved,
   onAnimationEnd,
 }: DepotOrderButtonProps) {
+  const t = useTranslator();
   const [phase, setPhase] = useState<DepotPhase>("idle");
 
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -286,7 +289,7 @@ export default function DepotOrderButton({
       <button
         type="submit"
         className="dp-cta"
-        aria-label={saved ? "Job saved" : undefined}
+        aria-label={saved ? t("Job saved") : undefined}
         disabled={pending || saved}
       >
         {/* The street lives inside the pill's own clip, so the van enters and
@@ -365,7 +368,7 @@ export default function DepotOrderButton({
                   <line className="dp-handle" x1="83.6" y1="24.4" x2="87.4" y2="24.4" />
                   <path className="dp-mirror" d="M96.6 12.6 L100.4 10.4" />
 
-                  <text className="dp-mark" x="7.5" y="19.4">DEPOT</text>
+                  <text className="dp-mark" x="7.5" y="19.4">{"DEPOT"}</text>
 
                   <rect className="dp-lamp dp-lamp--tail" x="4.4" y="24" width="2.6" height="4.4" rx="1.2" />
                   <rect className="dp-lamp dp-lamp--head" x="113.6" y="23.8" width="3.4" height="3.6" rx="1.4" />
@@ -393,13 +396,11 @@ export default function DepotOrderButton({
 
         {/* Both labels share one grid cell: the pill is the same size in every phase. */}
         <span className="dp-labels">
-          <span className="dp-label dp-label--go">{pending && !saved ? "Saving your job…" : label}</span>
+          <span className="dp-label dp-label--go">{pending && !saved ? t("Saving your job…") : label}</span>
           <span className="dp-label dp-label--done">
             <svg className="dp-tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M4.6 12.7 L9.6 17.6 L19.4 7.2" pathLength={1} />
-            </svg>
-            Job saved
-          </span>
+            </svg>{t("Job saved")} </span>
         </span>
       </button>
     </div>

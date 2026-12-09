@@ -1,4 +1,4 @@
-const shell = 'crewlocal-offline-v1';
+const shell = 'crewlocal-offline-v4';
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(shell).then(cache => cache.add('/offline.html')));

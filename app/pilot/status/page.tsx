@@ -26,11 +26,11 @@ export default async function LaunchStatus() {
       <Link className="back-link" href="/pilot">{t('Pilot desk')}</Link>
       <h1>{t('Launch status')}</h1>
     </div>
-    <section className="room-panel" aria-label="Launch counts">
+    <section className="room-panel" aria-label={t("Launch counts")}>
       <dl className="money-totals">
-        <div><dt>Operator accounts</dt><dd>{counts.operators}</dd></div>
-        <div><dt>Jobs open for staffing</dt><dd>{counts.open}</dd></div>
-        <div><dt>Pending job approvals</dt><dd>{counts.pending}</dd></div>
+        <div><dt>{t("Operator accounts")}</dt><dd>{counts.operators}</dd></div>
+        <div><dt>{t("Jobs open for staffing")}</dt><dd>{counts.open}</dd></div>
+        <div><dt>{t("Pending job approvals")}</dt><dd>{counts.pending}</dd></div>
       </dl>
     </section>
   </Shell>;

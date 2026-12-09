@@ -18,27 +18,27 @@ export default async function PostJob({ searchParams }: { searchParams: Promise<
   const { error, edit } = await searchParams;
   const job = edit ? jobForRevision(account, Number(edit)) : undefined;
   if (edit && !job) notFound();
-  const submitLabel = job ? 'Resubmit for review' : pilotMode() ? t('Submit for review') : 'Post job';
+  const submitLabel = job ? t('Resubmit for review') : pilotMode() ? t('Submit for review') : t('Post job');
   return <Shell account={account} current="post">
-    <div className="form-heading"><Link href="/" className="back-link">{t('My jobs')}</Link><h1>{job ? 'Revise job' : t('Post a job')}</h1></div>
-    {error && <p role="alert" className="alert">{error}</p>}
+    <div className="form-heading"><Link href="/" className="back-link">{t('My jobs')}</Link><h1>{job ? t("Revise job") : t('Post a job')}</h1></div>
+    {error && <p role="alert" className="alert">{t(error)}</p>}
     <JobForm submitLabel={submitLabel}>
       <input type="hidden" name="submissionId" value={randomUUID()} />
       <input type="hidden" name="action" value={job ? 'revise-job' : 'post'} />
       {job && <><input type="hidden" name="job" value={job.id} /><input type="hidden" name="reviewVersion" value={job.reviewVersion} />
-        <p>Operator feedback {job.reviewReason}</p></>}
+        <p>{t("Operator feedback")} {job.reviewReason}</p></>}
       <section className="post-section" aria-labelledby="job-details-heading">
         <h2 id="job-details-heading">{t('Job details')}</h2>
-        <label>{t('Job title')}<input name="title" defaultValue={job?.title} required maxLength={100} placeholder="e.g. Unload a delivery truck" /></label>
-        <label>{t('Area in Jamshedpur')}<input name="area" defaultValue={job?.area} required maxLength={80} placeholder="e.g. Bistupur" /></label>
-        <label>{t('Description')}<textarea name="description" defaultValue={job?.description} required maxLength={2000} rows={2} placeholder="What do workers need to do?" /></label>
+        <label>{t('Job title')}<input name="title" defaultValue={job?.title} required maxLength={100} placeholder={t("e.g. Unload a delivery truck")} /></label>
+        <label>{t('Area in Jamshedpur')}<input name="area" defaultValue={job?.area} required maxLength={80} placeholder={t("e.g. Bistupur")} /></label>
+        <label>{t('Description')}<textarea name="description" defaultValue={job?.description} required maxLength={2000} rows={2} placeholder={t("What do workers need to do?")} /></label>
         <details className="post-options" open={!!job && (job.category !== 'Other' || !!job.address)}>
-          <summary>Category and private address (optional)</summary>
-          <label>Category<select name="category" defaultValue={job?.category ?? 'Other'}>
-            {jobCategories.map(category => <option key={category}>{category}</option>)}
+          <summary>{t("Category and private address (optional)")}</summary>
+          <label>{t("Category")}<select name="category" defaultValue={job?.category ?? 'Other'}>
+            {jobCategories.map(category => <option key={category} value={category}>{t(category)}</option>)}
           </select></label>
-          <label>Exact address<textarea name="address" defaultValue={job?.address} rows={2} maxLength={300} placeholder="Street address and building" />
-            <small>Only visible in the private job room.</small>
+          <label>{t("Exact address")}<textarea name="address" defaultValue={job?.address} rows={2} maxLength={300} placeholder={t("Street address and building")} />
+            <small>{t("Only visible in the private job room.")}</small>
           </label>
         </details>
       </section>

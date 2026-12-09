@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslator } from "./client-language";
+
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
 
@@ -42,6 +44,7 @@ export function InstallProvider({ children }: { children: ReactNode }) {
 }
 
 export function InstallControl({ homepage = false }: { homepage?: boolean }) {
+  const t = useTranslator();
   const { installed, prompt } = useContext(InstallContext);
   const [showHelp, setShowHelp] = useState(false);
 
@@ -56,11 +59,10 @@ export function InstallControl({ homepage = false }: { homepage?: boolean }) {
           prompt();
         } else setShowHelp(!showHelp);
       }}>
-      <Download size={16} aria-hidden="true" /> Install CrewLocal
-    </button>
+      <Download size={16} aria-hidden="true" /> {t("Install The Crew People")} </button>
     {homepage && <div id="homepage-install-help" className="landing-install-help" hidden={!showHelp || !!prompt}>
-      <p><strong>iPhone or iPad</strong> · In Safari, tap Share, then Add to Home Screen.</p>
-      <p><strong>Android or desktop</strong> · Open your browser menu and choose Install app or Add to Home screen, if available.</p>
+      <p><strong>{t("iPhone or iPad")}</strong> {t("· In Safari, tap Share, then Add to Home Screen.")}</p>
+      <p><strong>{t("Android or desktop")}</strong> {t("· Open your browser menu and choose Install app or Add to Home screen, if available.")}</p>
     </div>}
   </>;
 }

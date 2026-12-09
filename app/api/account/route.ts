@@ -3,7 +3,7 @@ import { authOrigin, getAuth, normalizeEmail } from '../../../lib/auth.mjs';
 import { formRedirect, privateJson, sameOrigin } from '../../../lib/forms';
 
 export async function POST(request: Request) {
-  if (hostedSetupRequired()) return privateJson({ error: 'CrewLocal is awaiting server setup.' }, 503);
+  if (hostedSetupRequired()) return privateJson({ error: 'The Crew People is awaiting server setup.' }, 503);
   if (!sameOrigin(request)) return new Response('Cross-origin submission', { status: 403 });
   const form = await request.formData();
   const field = (key: string) => String(form.get(key) ?? '');
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     if (process.env.CREWLOCAL_VERCEL_MODE === '1') return null;
     throw error;
   });
-  if (!result) return privateJson({ error: 'CrewLocal is temporarily unavailable. Ask the pilot owner to check the deployment.' }, 503);
+  if (!result) return privateJson({ error: 'The Crew People is temporarily unavailable. Ask the pilot owner to check the deployment.' }, 503);
   if (!result.ok) {
     if (result.status === 429) return failure('Too many attempts. Wait a moment and try again.');
     if (signout) return new Response('Could not sign out. Please retry.', { status: 500 });

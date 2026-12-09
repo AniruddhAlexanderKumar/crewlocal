@@ -1,17 +1,16 @@
-import { getTranslator } from '../lib/language-server';
+import { Brand } from './brand';
+import { getLanguage, getTranslator } from '../lib/language-server';
 import { formatInr } from '../lib/money';
 import { unreadCount } from '../lib/coordination';
 import { NotificationLink } from './notification-link';
 import Link from 'next/link';
 import {
-  BriefcaseBusiness, CalendarDays, Layers3, LockKeyhole,
+  BriefcaseBusiness, CalendarDays, LockKeyhole,
   MapPin, Plus, Wallet, PanelsTopLeft, UserRound,
 } from 'lucide-react';
 import { crewReady, jobInactive, jobCompleted, jobNeedsReplacement, shiftIsUpcoming, slotsAvailable, staffingOpen, type Account, type Job, type Shift, type Requirement } from '../lib/db';
 
-export function Brand() {
-  return <Link href="/" className="brand"><span className="brand-mark"><Layers3 size={23} /></span><span>Crew<span>Local</span><small>JAMSHEDPUR</small></span></Link>;
-}
+export { Brand };
 
 export async function Shell({ account, current, children }: { account: Account; current: string; children: React.ReactNode }) {
   const t = await getTranslator();
@@ -20,8 +19,8 @@ export async function Shell({ account, current, children }: { account: Account; 
   return <div className="shell">
     <aside className="sidebar">
       <Brand />
-      <nav aria-label="Workspace">
-        <p className="nav-label">WORKSPACE</p>
+      <nav aria-label={t("Workspace")}>
+        <p className="nav-label">{t("WORKSPACE")}</p>
         {account.role === 'Operator' && <Link href="/pilot" aria-current={current === 'pilot' ? 'page' : undefined}>{t('Pilot desk')}</Link>}
         <Link href="/" aria-current={current === 'jobs' ? 'page' : undefined}><BriefcaseBusiness size={18} />{t(worker ? 'Browse jobs' : account.role === 'Operator' ? 'Staffing desk' : 'My jobs')}</Link>
         {worker && <Link href="/?view=applications" aria-current={current === 'applications' ? 'page' : undefined}><PanelsTopLeft size={18} />{t('My applications')}</Link>}
@@ -34,7 +33,7 @@ export async function Shell({ account, current, children }: { account: Account; 
     </aside>
     <div className="workspace">
       <header className="topbar">
-        <div className="location"><MapPin size={16} /> Jamshedpur, Jharkhand</div>
+        <div className="location"><MapPin size={16} /> {t("Jamshedpur, Jharkhand")}</div>
         <div className="account-menu">
           <span><strong>{account.name}</strong><small>{t(account.role)}</small></span>
           <form method="post" action="/api/account">
@@ -43,7 +42,7 @@ export async function Shell({ account, current, children }: { account: Account; 
         </div>
       </header>
       <main>{children}</main>
-      <footer><span>CrewLocal</span><span>Jamshedpur staffing</span></footer>
+      <footer><span>The Crew People</span><span>{t("Jamshedpur staffing")}</span></footer>
     </div>
   </div>;
 }
@@ -60,27 +59,33 @@ export function Action({ name, job, requirement, worker, children, variant = 'pr
   </form>;
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
-const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+const dateFormats = (locale: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+const timeFormats = (locale: string) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 
-export function ShiftTime({ shift }: { shift: Shift }) {
+export async function ShiftTime({ shift }: { shift: Shift }) {
+  const locale = (await getLanguage() ?? 'en') + '-IN';
+  const dateFormat = dateFormats(locale);
+  const timeFormat = timeFormats(locale);
   const start = new Date(shift.starts + ':00+05:30');
   const end = new Date(shift.ends + ':00+05:30');
   return <span className="shift-time"><CalendarDays size={16} /> <span>{dateFormat.format(start)} · {timeFormat.format(start)} – {shift.starts.slice(0, 10) !== shift.ends.slice(0, 10) && dateFormat.format(end) + ', '}{timeFormat.format(end)} IST</span></span>;
 }
 
-export function RoleFacts({ role }: { role: Requirement }) {
+export async function RoleFacts({ role }: { role: Requirement }) {
+  const t = await getTranslator();
   return <div className="role-facts">
-    <span><Wallet size={16} /> <strong>{formatInr(role.pay)}</strong> / worker</span>
-    {role.skills && <p className="skill-requirements"><strong>Skills needed</strong> {role.skills}</p>}
+    <span><Wallet size={16} /> <strong>{formatInr(role.pay)}</strong> {t("/ worker")}</span>
+    {role.skills && <p className="skill-requirements"><strong>{t("Skills needed")}</strong> {role.skills}</p>}
   </div>;
 }
 
-export function JobArea({ job }: { job: Job }) {
-  return <p className="job-area"><MapPin size={16} />{job.area}, Jamshedpur</p>;
+export async function JobArea({ job }: { job: Job }) {
+  const t = await getTranslator();
+  return <p className="job-area"><MapPin size={16} />{job.area}{t(", Jamshedpur")}</p>;
 }
 
-export function JobCard({ job, children }: { job: Job; children?: React.ReactNode }) {
+export async function JobCard({ job, children }: { job: Job; children?: React.ReactNode }) {
+  const t = await getTranslator();
   const ready = crewReady(job);
   const hasAvailableSlot = job.shifts.some(shift => shiftIsUpcoming(shift) &&
     shift.roles.some(role => slotsAvailable(role) > 0));
@@ -88,16 +93,17 @@ export function JobCard({ job, children }: { job: Job; children?: React.ReactNod
   const status = jobInactive(job) && !jobCompleted(job) ? 'Cancelled' : reviewLabels[job.reviewStatus] || (ready ? 'Crew ready' : jobNeedsReplacement(job) ? 'Replacement needed' :
     !staffingOpen(job) ? 'Staffing ended' : hasAvailableSlot ? 'Staffing open' : 'Slots currently held');
   return <article className="card" id={'job-' + job.id}>
-    <div className="card-top"><span className={'job-icon tone-' + (job.id % 3)}><BriefcaseBusiness size={22} /></span><span className={'badge ' + (ready ? 'ready' : 'open')}><i />{status}</span></div>
-    {jobCompleted(job) && <span className="badge ready completion-badge">Completed</span>}
-    <p className="job-category">{job.category}</p>
+    <div className="card-top"><span className={'job-icon tone-' + (job.id % 3)}><BriefcaseBusiness size={22} /></span><span className={'badge ' + (ready ? 'ready' : 'open')}><i />{t(status)}</span></div>
+    {jobCompleted(job) && <span className="badge ready completion-badge">{t("Completed")}</span>}
+    <p className="job-category">{t(job.category)}</p>
     <h3>{job.title}</h3>
     <p className="description">{job.description}</p>
     <JobArea job={job} />
-    <div className="progress"><div><span>Crew progress</span><strong>{job.confirmed} of {job.needed} confirmed</strong></div><progress max={job.needed} value={job.confirmed} aria-label="Crew confirmations" /></div>
+    <div className="progress"><div><span>{t("Crew progress")}</span><strong>{job.confirmed} {t("of")} {job.needed} {t("confirmed")}</strong></div><progress max={job.needed} value={job.confirmed} aria-label={t("Crew confirmations")} /></div>
     {children && <div className="card-actions">{children}</div>}
   </article>;
 }
-export function RoomLink({ job }: { job: Job }) {
-  return <Link href={'/rooms/' + job.id} className="button secondary"><LockKeyhole size={15} />Open job room</Link>;
+export async function RoomLink({ job }: { job: Job }) {
+  const t = await getTranslator();
+  return <Link href={'/rooms/' + job.id} className="button secondary"><LockKeyhole size={15} />{t("Open job room")}</Link>;
 }

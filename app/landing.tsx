@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, PackageOpen, Store, UsersRound } from 'lucide-react';
 import { getLanguage } from '../lib/language-server';
-import { landingIntro, translate } from '../lib/languages';
+import { translate } from '../lib/languages';
 import { InstallControl } from './install-control';
 import { PublicHeader } from './public-header';
 import './landing.css';
@@ -22,44 +22,43 @@ const steps = [
 export async function Landing() {
   const language = await getLanguage() ?? 'en';
   const t = (label: string) => translate(language, label);
-  const intro = landingIntro(language);
 
   return <div className="crew-landing">
     <PublicHeader language={language} />
     <main className="landing-track">
       <section className="landing-hero" aria-labelledby="landing-title">
-        <p className="landing-location">BUILT FOR JAMSHEDPUR</p>
-        <h1 id="landing-title">{intro?.[0] ?? <>The right people.<br />Right when you need them.</>}</h1>
-        <p>{intro?.[1] ?? 'Find local workers for your business, events and everyday staffing needs.'}</p>
+        <p className="landing-location">{t("People for every job")}</p>
+        <h1 id="landing-title">{<>{t("The right people.")}<br /><em>{t("Right when you need them.")}</em></>}</h1>
+        <p>{t("Find local workers for your business, events and everyday staffing needs.")}</p>
         <div className="landing-actions">
-          <Link className="landing-pill" href="/sign-up?role=customer">Hire workers <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <a className="landing-ghost" href="#find-work">Find work</a>
+          <Link className="landing-pill" href="/sign-up?role=customer">{t("Hire workers")} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <a className="landing-ghost" href="#find-work">{t("Find work")}</a>
         </div>
         <a className="landing-how" href="#how-it-works">{t('How it works')}</a>
       </section>
       <section className="landing-process" aria-labelledby="staffing-types">
-        <h2 id="staffing-types">Whatever the job, find your crew.</h2>
+        <h2 id="staffing-types">{t("Whatever the job, find your crew.")}</h2>
         <ul className="landing-categories">
-          {categories.map(([Icon, label]) => <li key={label}><Icon size={23} aria-hidden="true" />{label}</li>)}
+          {categories.map(([Icon, label]) => <li key={label}><Icon size={23} aria-hidden="true" />{t(label)}</li>)}
         </ul>
       </section>
       <section className="landing-process" id="how-it-works">
-        <h2>Staffing without the hassle.</h2>
+        <h2>{t("Staffing without the hassle.")}</h2>
         <ol className="landing-steps">
           {steps.map(([title, description]) => <li key={title}>
-            <h3>{title}</h3><p>{description}</p>
+            <h3>{t(title)}</h3><p>{t(description)}</p>
           </li>)}
         </ol>
-        <p className="landing-pricing"><strong>How pricing works.</strong> You set the pay per worker. Your estimate adds up the pay across roles and shifts, plus any operator fee shown before you submit.</p>
+        <p className="landing-pricing"><strong>{t("How pricing works.")}</strong> {t("You set the pay per worker. Your estimate adds up the pay across roles and shifts, plus any operator fee shown before you submit.")}</p>
       </section>
       <section className="landing-process landing-worker" id="find-work">
         <div>
-          <h2>Find shifts close to home.</h2>
-          <p>Browse jobs by area and shift date. Check the hours and pay before you apply. If you receive an offer, you choose whether to accept it.</p>
+          <h2>{t("Find shifts close to home.")}</h2>
+          <p>{t("Browse jobs by area and shift date. Check the hours and pay before you apply. If you receive an offer, you choose whether to accept it.")}</p>
         </div>
-        <Link className="landing-pill" href="/sign-up?role=worker">Join as a worker <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <Link className="landing-pill" href="/sign-up?role=worker">{t("Join as a worker")} <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </section>
     </main>
-    <footer className="landing-footer landing-track"><span>CrewLocal · Jamshedpur</span><div className="landing-actions"><InstallControl homepage /></div></footer>
+    <footer className="landing-footer landing-track"><span>The Crew People · {t("JAMSHEDPUR")}</span><div className="landing-actions"><InstallControl homepage /></div></footer>
   </div>;
 }

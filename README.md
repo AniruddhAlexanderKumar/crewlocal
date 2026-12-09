@@ -1,6 +1,6 @@
-# CrewLocal
+# The Crew People
 
-CrewLocal is a local Next.js, TypeScript, and SQLite marketplace for jobs with one or more roles and shifts in Jamshedpur.
+The Crew People is a local Next.js, TypeScript, and SQLite marketplace for jobs with one or more roles and shifts in Jamshedpur.
 
 ## Pilot handoff
 
@@ -53,7 +53,7 @@ An existing room keeps its URL and shows the current roster and staffing status.
 
 ## Attendance and shift closeout
 
-- Open **Manage attendance** from the operator staffing desk. From the scheduled shift start, record **Check in**, **Check out**, or **Mark no-show** for confirmed workers, including jobs without a room. CrewLocal records actual times in IST per assignment. Withdrawn assignments remain visible in history.
+- Open **Manage attendance** from the operator staffing desk. From the scheduled shift start, record **Check in**, **Check out**, or **Mark no-show** for confirmed workers, including jobs without a room. The Crew People records actual times in IST per assignment. Withdrawn assignments remain visible in history.
 - Use **Correct attendance** to enter the corrected status and actual IST times with a reason. The operator history shows the previous and new values, who recorded the update, and when. Corrections to a closed shift must leave the assignment checked out or marked no-show.
 - The shift start is the cutoff for applications, offers, and confirmations. Outstanding offers expire at the start and their holds stop counting. Future shifts keep their own staffing and offers.
 - After the scheduled end, close the shift once every confirmed worker is checked out or marked no-show. Unfilled slots are counted separately. The job is **Completed** when all its shifts are closed. Completion and no-shows do not change room URLs or staffing records.
@@ -69,7 +69,7 @@ The migration adds empty chat and notification tables. Existing bookings and roo
 
 ## Settlements and manual payment records
 
-**Estimate before posting.** The estimate is the sum of headcount × agreed pay across every role and shift, plus the operator fee. Configure a fixed fee with `CREWLOCAL_OPERATOR_FEE_INR` in `.env.local` (for example, `25.50`). The default is zero. CrewLocal validates and stores money in integer paise. The saved fee and each assignment’s agreed rate stay with the job when configuration changes. Older bookings have a zero operator fee.
+**Estimate before posting.** The estimate is the sum of headcount × agreed pay across every role and shift, plus the operator fee. Configure a fixed fee with `CREWLOCAL_OPERATOR_FEE_INR` in `.env.local` (for example, `25.50`). The default is zero. The Crew People validates and stores money in integer paise. The saved fee and each assignment’s agreed rate stay with the job when configuration changes. Older bookings have a zero operator fee.
 
 **Review before finalizing.** Open **Review settlement** on a completed job. Closing the last shift creates one draft. Checked-out assignments start at the full agreed rate. No-shows and withdrawals appear at ₹0 for review. An unfilled slot appears separately and has no payout line. The customer bill is the sum of the reviewed payouts plus the saved fee. Enter a reason for any draft payout that differs from its prefill.
 
@@ -85,7 +85,7 @@ Set `CREWLOCAL_PILOT_MODE=1` to require operator approval before new jobs publis
 
 
 - **Job review.** New pilot jobs enter **Pilot desk → Job review**. Approve to publish, or supply a reason to request changes or decline. The customer sees the result in **My jobs** and can revise and resubmit a returned job. Bookings that were already live remain approved.
-- **Cancellations.** Customers send requests from **My jobs**. In **Pilot desk → Cancellations**, review the affected workers, select one upcoming shift or all remaining upcoming shifts, and enter a reason. The app ends those holds and assignments, preserves their history, and alerts affected workers and the customer. In-progress and closed shifts stay intact. If no active shifts remain, authorized users can still read the original room. Cancelled shifts produce no automatic payout or cancellation fee. Review the cancellation explicitly before finalizing a settlement for shifts that ran. If no shift ran, CrewLocal does not create a bill.
+- **Cancellations.** Customers send requests from **My jobs**. In **Pilot desk → Cancellations**, review the affected workers, select one upcoming shift or all remaining upcoming shifts, and enter a reason. The app ends those holds and assignments, preserves their history, and alerts affected workers and the customer. In-progress and closed shifts stay intact. If no active shifts remain, authorized users can still read the original room. Cancelled shifts produce no automatic payout or cancellation fee. Review the cancellation explicitly before finalizing a settlement for shifts that ran. If no shift ran, The Crew People does not create a bill.
 - **Private issues.** Customers and assigned workers use **My issues**, including after closeout. In **Pilot desk → Issues**, resolve a report with a message for that reporter, and use the separate internal note for operator context. Attendance and payment corrections still go through their audited screens.
 
 ## Legacy demo databases
@@ -125,10 +125,10 @@ Run the desktop browser drill with `CREWLOCAL_TEST_DESKTOP=1 npm run verify:phon
 
 ## UI components
 
-CrewLocal uses TypeScript with shared styles in `app/style.css`. The Depot job submission button lives in `components/ui` with its own stylesheet. That folder is the conventional location for reusable shadcn components. Depot uses React, CSS, and inline SVG, with no extra packages or image assets required.
+The Crew People uses TypeScript with shared styles in `app/style.css`. The Depot job submission button lives in `components/ui` with its own stylesheet. That folder is the conventional location for reusable shadcn components. Depot uses React, CSS, and inline SVG, with no extra packages or image assets required.
 
 If you adopt Tailwind for future components, install `tailwindcss`, `@tailwindcss/postcss`, and `postcss`. Configure the Tailwind PostCSS plugin, add `@import "tailwindcss";` to your global stylesheet, then run `npx shadcn@latest init`. Review the generated styling and choose `components/ui` for shared UI.
 
 ### Language selection
 
-CrewLocal opens in English by default. Use the language button to change it. The browser remembers your choice. Hindi, Bengali, Odia, Urdu, Punjabi, Bhojpuri, Maithili, and Magahi cover the landing intro, shared navigation, and common account and job labels. Untranslated messages use English. Ho, Mundari, Nagpuri (Sadri), Khortha, and Kurmali are selectable with an English fallback until their translation catalogs are available.
+The Crew People opens in English by default. Use the language button to switch between English and Hindi. The browser remembers your choice. Names, job descriptions, addresses and messages written by users remain as entered.

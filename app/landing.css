@@ -224,3 +224,39 @@ body:has(.crew-landing) :is(.workspace-language, .install-control) { display: no
   .landing-hero-visual img, .landing-categories li { transition: none; }
   .landing-hero:hover .landing-hero-visual img, .landing-categories li:hover { transform: none; }
 }
+
+.landing-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.landing-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #e7d8c6;
+  border-radius: 999px;
+  background: #fffaf4;
+  color: #35261a;
+  font-size: .78rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.landing-socials a:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: #ffead7;
+}
+.landing-socials a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.landing-social-icon { width: 17px; height: 17px; flex: none; }
+.landing-social-linkedin { color: #0a66c2; }
+.landing-social-instagram { color: #c13584; }
+.landing-social-x { color: #111; }
+@media (prefers-reduced-motion: reduce) {
+  .landing-socials a { transition: none; }
+  .landing-socials a:hover { transform: none; }
+}

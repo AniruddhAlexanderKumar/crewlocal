@@ -2,6 +2,7 @@
 import { getTranslator } from "../../lib/language-server";
 import type { Metadata } from 'next';
 import { getLanguage } from '../../lib/language-server';
+import Image from 'next/image';
 import { PublicHeader } from '../public-header';
 import '../landing.css';
 
@@ -21,16 +22,16 @@ export default async function Team() {
         <h2 id="founders-heading">{t("Founders")}</h2>
         <ul className="landing-founders">
           <li>
-            <span className="landing-founder-avatar" aria-hidden="true">AAK</span>
+            <Image className="landing-founder-photo" src="/landing/aniruddh-alexander-kumar.png" alt="Aniruddh Alexander Kumar" width={160} height={160} />
             <div>
               <h3>Aniruddh Alexander Kumar</h3>
               <p>{t("Founder, Chief Technology Officer")}</p>
             </div>
           </li>
           <li>
-            <span className="landing-founder-avatar" aria-hidden="true">AVK</span>
+            <Image className="landing-founder-photo" src="/landing/alok-viraj-jha.png" alt="Alok Viraj Jha" width={160} height={160} />
             <div>
-              <h3>Alok Viraj Kumar</h3>
+              <h3>Alok Viraj Jha</h3>
               <p>{t("Founder, Chief Marketing Officer, Chief Outreach Officer")}</p>
             </div>
           </li>

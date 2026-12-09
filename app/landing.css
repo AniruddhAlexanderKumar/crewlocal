@@ -61,17 +61,15 @@ body:has(.crew-landing) :is(.workspace-language, .install-control) { display: no
 
 .landing-founders h3 { font-size: 1.05rem; margin-bottom: 4px; }
 
-.landing-founder-avatar {
-  display: grid;
-  place-items: center;
+.landing-founder-photo {
+  display: block;
   flex: none;
-  width: 56px;
-  aspect-ratio: 1;
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  object-position: center;
   border-radius: 50%;
-  background: #362317;
-  color: #121319;
-  font-size: .8125rem;
-  font-weight: 700;
+  border: 2px solid #f8a95d;
 }
 
 @media (min-width: 760px) {

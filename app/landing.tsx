@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpRight, CalendarDays, PackageOpen, Store, UsersRound } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowUpRight, CalendarDays, PackageOpen, Store, UsersRound, MapPin, BadgeCheck, Clock3 } from 'lucide-react';
 import { getLanguage } from '../lib/language-server';
 import { translate } from '../lib/languages';
 import { InstallControl } from './install-control';
@@ -27,14 +28,25 @@ export async function Landing() {
     <PublicHeader language={language} />
     <main className="landing-track">
       <section className="landing-hero" aria-labelledby="landing-title">
-        <p className="landing-location">{t("Consider it staffed (with our crew)")}</p>
-        <h1 id="landing-title">{<>{t("The right people.")}<br /><em>{t("Right when you need them.")}</em></>}</h1>
-        <p>{t("Find local workers for your business, events and everyday staffing needs.")}</p>
-        <div className="landing-actions">
-          <Link className="landing-pill" href="/sign-up?role=customer">{t("Hire workers")} <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <a className="landing-ghost" href="#find-work">{t("Find work")}</a>
+        <div className="landing-hero-copy">
+          <p className="landing-location">{t("Consider it staffed (with our crew)")}</p>
+          <h1 id="landing-title">{<>{t("The right people.")}<br /><em>{t("Right when you need them.")}</em></>}</h1>
+          <p>{t("Find local workers for your business, events and everyday staffing needs.")}</p>
+          <div className="landing-actions">
+            <Link className="landing-pill" href="/sign-up?role=customer">{t("Hire workers")} <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <a className="landing-ghost" href="#find-work">{t("Find work")}</a>
+          </div>
+          <a className="landing-how" href="#how-it-works">{t('How it works')}</a>
+          <ul className="landing-promise-list" aria-label={t("What to expect")}>
+            <li><MapPin size={15} aria-hidden="true" />{t("Local opportunities")}</li>
+            <li><BadgeCheck size={15} aria-hidden="true" />{t("Pay shown upfront")}</li>
+            <li><Clock3 size={15} aria-hidden="true" />{t("Choose your shifts")}</li>
+          </ul>
         </div>
-        <a className="landing-how" href="#how-it-works">{t('How it works')}</a>
+        <div className="landing-hero-visual">
+          <Image src="/landing/worker.webp" alt={t("Local worker at a warehouse")} fill priority sizes="(max-width: 760px) 100vw, 42vw" />
+          <div className="landing-visual-note"><span>{t("People make the crew.")}</span><small>{t("Local work. Real people.")}</small></div>
+        </div>
       </section>
       <section className="landing-process" aria-labelledby="staffing-types">
         <h2 id="staffing-types">{t("Whatever the job, find your crew.")}</h2>

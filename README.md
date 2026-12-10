@@ -132,3 +132,20 @@ If you adopt Tailwind for future components, install `tailwindcss`, `@tailwindcs
 ### Language selection
 
 The Crew People opens in English by default. Use the language button to switch between English and Hindi. The browser remembers your choice. Names, job descriptions, addresses and messages written by users remain as entered.
+
+### Phone signup and sign-in
+
+Phone verification is optional. Create a Twilio Verify service configured for six-digit SMS codes and set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_VERIFY_SERVICE_SID` as server-side environment variables. Run `npm run db:migrate` for local SQLite or `npm run db:migrate:hosted` for the hosted database before enabling those variables. Restart or redeploy after configuring them. The feature stays hidden until the credentials and phone schema are present.
+
+Customers and workers can use an Indian mobile number to create an account or sign in. Existing users should sign in with email and use **Phone sign-in** in their workspace to link a number to their current account. A number can belong to one account. Operator access continues through email and the existing CLI provisioning workflow. Twilio verifies codes, and CrewLocal throttles requests by number and by Vercel client IP. Local and other deployments use a shared IP quota unless hosted on Vercel.
+
+Before inviting users to try phone sign-in, verify your Twilio account can deliver Verify SMS to Indian numbers and test a signup and return sign-in on a real phone. Remove the Twilio variables and restart to disable the feature. Phone-only users need SMS access to sign in.
+
+
+### Production launch check
+
+1. Take a backup or create a restore point for the hosted database. Apply the hosted migration using the existing production database connection. The phone migration adds columns, an index, a trigger, and a rate-limit table. The previous app can still read existing email accounts and booking records. Keep the new schema when rolling back the app so verified numbers remain on disk.
+2. Create the first operator using `npm run operator:create` with explicitly supplied credentials if the production health check reports no operator. Verify that the operator can sign in and open the Pilot desk.
+3. Configure Twilio Verify on Vercel and redeploy. Run `npm run check:launch -- https://the-crew-people.vercel.app`. It checks the live HTTPS site, backend readiness, operator presence, and both phone entry pages without creating accounts or sending SMS.
+4. On an Indian phone, verify delivery, signup, sign-out, and a return sign-in to the same account. In a separate staging database, run a booking from job approval through settlement. Run `npm run verify:otp`, `npm run verify`, and `npm run verify:phone` against an isolated database before release.
+5. Decide who handles account recovery if someone loses access to their number, cancellations, and private reports. Confirm customer terms and the notice explaining how the service uses phone numbers and shares them with its SMS provider before a public launch.

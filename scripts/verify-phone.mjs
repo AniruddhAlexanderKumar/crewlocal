@@ -160,7 +160,14 @@ async function account(name, role, { existing = false } = {}) {
 
 async function post(customer, title, shifts) {
   const { page } = customer;
-  await page.goto(origin + '/post');
+  await page.emulateMedia({ reducedMotion: shifts.length === 1 ? 'no-preference' : 'reduce' });
+  await page.goto(origin + '/');
+  await page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name: 'Post a job' }).click();
+  await page.waitForURL(origin + '/post');
+  const transition = page.locator('.crew-transition');
+  await transition.waitFor({ state: 'attached' });
+  assert.equal(await transition.evaluate(element => getComputedStyle(element).animationName),
+    shifts.length === 1 ? 'crew-slide' : 'none');
   await page.getByLabel('Job title').fill(title);
   await page.getByLabel('Description', { exact: true }).fill('Pilot phone verification for ' + title);
   await page.getByLabel('Area in Jamshedpur').fill('Sakchi');
@@ -180,23 +187,17 @@ async function post(customer, title, shifts) {
   }
   await visible(page.getByText('Estimated total', { exact: true }));
   await narrow(page);
-  const submit = page.getByRole('button', { name: 'Submit for review' });
+  const submit = page.getByRole('button', { name: 'Get a Crew' });
   if (shifts.length === 1) {
     const end = shiftBoxes.first().getByLabel('Shift end (IST)');
     await end.fill(shifts[0].starts);
     await submit.click();
     await visible(page.getByRole('alert').filter({ hasText: /end time after the start/i }));
     assert.equal(await page.getByLabel('Job title').inputValue(), title);
-    await visible(page.locator('.dp-root[data-phase=idle]'));
     await end.fill(shifts[0].ends);
   }
   const body = await page.locator('form.job-form').evaluate(form => Object.fromEntries(new FormData(form)));
-  await page.emulateMedia({ reducedMotion: shifts.length === 1 ? 'no-preference' : 'reduce' });
   await click(submit, page);
-  if (shifts.length === 1) {
-    await visible(page.locator('.dp-root[data-phase=running]'));
-    await visible(page.getByRole('link', { name: 'Go to My jobs' }));
-  }
   await visible(card(page, title).getByText('Awaiting review', { exact: true }));
   const retry = await page.request.post(origin + '/api/action', {
     headers: { Origin: origin, Accept: 'application/json' }, form: body,

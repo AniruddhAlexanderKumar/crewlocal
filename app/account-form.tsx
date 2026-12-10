@@ -1,6 +1,8 @@
+import { phoneEnabled } from '../lib/phone-auth.mjs';
 import { getTranslator } from '../lib/language-server';
 import Link from 'next/link';
-import { Brand } from './ui';
+import { Brand } from './brand';
+import { CrewLink } from './crew-transition';
 
 export async function AccountForm({ signup = false, error, created, initialRole }: { signup?: boolean; error?: string; created?: boolean; initialRole?: "Customer" | "Worker" }) {
   const t = await getTranslator();
@@ -12,7 +14,7 @@ export async function AccountForm({ signup = false, error, created, initialRole 
     </div>
     {created && <p className="notice" role="status">{t("Account created. Sign in with your email and password.")}</p>}
     {error && <p className="alert" role="alert">{t(error)}</p>}
-    <form className="job-form" method="post" action="/api/account">
+    <form className="job-form" method="post" action="/api/account" data-crew-transition={!signup ? "" : undefined}>
       <input type="hidden" name="action" value={signup ? 'sign-up' : 'sign-in'} />
       {signup && <label>{t('Name')}<input name="name" autoComplete="name" required maxLength={100} /></label>}
       <label>{t('Email')}<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>
@@ -23,6 +25,7 @@ export async function AccountForm({ signup = false, error, created, initialRole 
       </select></label>}
       <button className="button primary">{signup ? t('Create an account') : t('Sign in')}</button>
     </form>
-    <p className="account-link">{signup ? <>{t("Already have an account?")} <Link href="/sign-in">{t('Sign in')}</Link></> : <>{t("New to The Crew People?")} <Link href="/sign-up">{t('Create an account')}</Link></>}</p>
+    {phoneEnabled() && <p className="account-link"><Link href={signup ? "/phone?mode=signup" : "/phone"}>{t("Continue with phone")}</Link></p>}
+    <p className="account-link">{signup ? <>{t("Already have an account?")} <CrewLink href="/sign-in">{t('Sign in')}</CrewLink></> : <>{t("New to The Crew People?")} <Link href="/sign-up">{t('Create an account')}</Link></>}</p>
   </main>;
 }

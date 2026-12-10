@@ -1,5 +1,6 @@
 import { hostedSetupRequired } from '../../../lib/pilot-runtime.mjs';
 import { authOrigin, getAuth, normalizeEmail } from '../../../lib/auth.mjs';
+import { phoneEmailDomain } from '../../../lib/phone-auth.mjs';
 import { formRedirect, privateJson, sameOrigin } from '../../../lib/forms';
 
 export async function POST(request: Request) {
@@ -23,13 +24,15 @@ export async function POST(request: Request) {
   if (signup && (!name || name.length > 100 || password.length < 12 || password.length > 128)) {
     return failure('Enter a name and a password between 12 and 128 characters.');
   }
-  if (!signout && (!email || email.length > 254 || !password || password.length > 128)) {
+  if (!signout && (!email || email.endsWith(phoneEmailDomain) || email.length > 254 || !password || password.length > 128)) {
     return failure('Enter a valid email and password.');
   }
 
   const headers = new Headers({ 'Content-Type': 'application/json', Origin: authOrigin() });
   const cookie = request.headers.get('cookie');
   if (cookie) headers.set('cookie', cookie);
+  const clientIp = request.headers.get('x-vercel-forwarded-for');
+  if (process.env.VERCEL === '1' && clientIp) headers.set('x-vercel-forwarded-for', clientIp);
   const path = signup ? 'sign-up/email' : signout ? 'sign-out' : 'sign-in/email';
   // Better Auth routes are called internally so the public form controls all accepted inputs.
   const result = await Promise.resolve().then(() => getAuth().handler(new Request(authOrigin() + '/api/auth/' + path, {

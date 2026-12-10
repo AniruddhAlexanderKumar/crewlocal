@@ -4,6 +4,7 @@ import { translate } from '../lib/languages';
 import { getLanguage } from '../lib/language-server';
 import { LanguagePicker } from './language-picker';
 import { InstallControl, InstallProvider } from './install-control';
+import { CrewTransition } from './crew-transition';
 import './style.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const language = await getLanguage() ?? "en";
   return <html lang={language}>
     <body>
-      <LanguageProvider language={language}><InstallProvider>{children}<div className="workspace-language"><LanguagePicker language={language} /></div><div className="install-control"><InstallControl /></div></InstallProvider></LanguageProvider>
+      <LanguageProvider language={language}><InstallProvider>{children}<CrewTransition /><div className="workspace-language"><LanguagePicker language={language} /></div><div className="install-control"><InstallControl /></div></InstallProvider></LanguageProvider>
     </body>
   </html>;
 }

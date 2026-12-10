@@ -18,11 +18,11 @@ export default async function PostJob({ searchParams }: { searchParams: Promise<
   const { error, edit } = await searchParams;
   const job = edit ? jobForRevision(account, Number(edit)) : undefined;
   if (edit && !job) notFound();
-  const submitLabel = job ? t('Resubmit for review') : pilotMode() ? t('Submit for review') : t('Post job');
+  const submitLabel = t('Get a Crew');
   return <Shell account={account} current="post">
     <div className="form-heading"><Link href="/" className="back-link">{t('My jobs')}</Link><h1>{job ? t("Revise job") : t('Post a job')}</h1></div>
     {error && <p role="alert" className="alert">{t(error)}</p>}
-    <JobForm submitLabel={submitLabel}>
+    <JobForm submitLabel={submitLabel} reviewRequired={pilotMode() || !!job}>
       <input type="hidden" name="submissionId" value={randomUUID()} />
       <input type="hidden" name="action" value={job ? 'revise-job' : 'post'} />
       {job && <><input type="hidden" name="job" value={job.id} /><input type="hidden" name="reviewVersion" value={job.reviewVersion} />

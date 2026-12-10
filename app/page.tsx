@@ -1,3 +1,4 @@
+import { CrewLink } from './crew-transition';
 import { operatorContact, shareJob } from '../lib/whatsapp';
 import { getTranslator } from '../lib/language-server';
 import { Landing } from './landing';
@@ -122,10 +123,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     {error && <p role="alert" className="alert">{t(error)}</p>}
     {detail && <Link href="/pilot">{t("Back to Pilot desk")}</Link>}
     {!detail && !rooms && !myApplications && <section className="hero">
-      <div className="hero-content"><p className="hero-kicker"><span /> {t("JAMSHEDPUR WORKSPACE")}</p>
+      <div className="hero-content">
         <h1>{customer ? t("Your staffing dashboard") : worker ? t("Find your next shift") : t("Manage job staffing")}</h1>
         <p>{customer ? t("Post jobs and track your crew from interest to confirmation.") : worker ? t("Browse local jobs, express interest and respond to offers.") : t("Review applicants, offer slots and get crews ready for their shifts.")}</p>
-        {customer && <Link href="/post" className="button hero-button"><Plus size={19} /> {t('Post a job')}</Link>}
+        {customer && <CrewLink href="/post" className="button hero-button"><Plus size={19} /> {t('Post a job')}</CrewLink>}
       </div>
     </section>}
     {customer && !rooms && <div className="metrics">
@@ -164,7 +165,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       </div>
       {feed && <FeedFilters areas={areas} area={area} category={category} date={date} />}
       {visible.length === 0 && <div className="empty">{rooms ? <LockKeyhole /> : <ClipboardList />}<p>{rooms ? t("Your job rooms appear when a worker confirms.") : myApplications ? t("Your applications appear here after you express interest.") : worker ? area || category || date ? t("No shifts match these filters.") : t("No shifts are available right now.") : jobs.length ? t("No jobs match this filter.") : customer ? t("You haven’t posted any jobs yet.") : t("No staffing requests yet. New jobs will appear here.")}</p>{myApplications && <Link className="button primary" href="/">{t("Browse jobs")}</Link>}</div>}
-      <div className="job-grid">
+      <div className="job-grid" data-view={detail ? "detail" : rooms ? "rooms" : "jobs"}>
         {visible.map(job => <JobCard key={job.id} job={job}>
           {account.role === 'Operator' && staffingOpen(job) && <a className="button secondary" href={shareJob(job.title, job.area)}>{t("Share job on WhatsApp")}</a>}
           {whatsapp && <a className="button secondary" href={whatsapp}>{t("Contact operator on WhatsApp")}</a>}
@@ -235,7 +236,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               : t("The operator will record attendance and close the shifts.")}</p>}
             {job.reviewReason && <p>{job.reviewReason}</p>}
             {job.reviewStatus === 'pending' && <p>{t("The operator will review your job before workers can see it.")}</p>}
-            {job.reviewStatus === 'changes' && <Link className="button secondary" href={'/post?edit=' + job.id}>{t("Revise and resubmit")}</Link>}
+            {job.reviewStatus === 'changes' && <CrewLink className="button secondary" href={'/post?edit=' + job.id}>{t("Revise and resubmit")}</CrewLink>}
             {cancellationJobs.has(job.id) ? <p>{t("Cancellation requested. The operator will review the affected shifts.")}</p> :
               job.reviewStatus !== 'declined' && job.shifts.some(shiftIsUpcoming) && <details className="withdrawal">
                 <summary>{t("Request cancellation")}</summary>

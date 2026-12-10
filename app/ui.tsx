@@ -1,12 +1,15 @@
+import { phoneEnabled } from '../lib/phone-auth.mjs';
 import { Brand } from './brand';
 import { getLanguage, getTranslator } from '../lib/language-server';
 import { formatInr } from '../lib/money';
 import { unreadCount } from '../lib/coordination';
 import { NotificationLink } from './notification-link';
 import Link from 'next/link';
+import { CrewLink } from './crew-transition';
+import { LanguagePicker } from './language-picker';
 import {
   BriefcaseBusiness, CalendarDays, LockKeyhole,
-  MapPin, Plus, Wallet, PanelsTopLeft, UserRound,
+  MapPin, Plus, Wallet, PanelsTopLeft, UserRound, ClipboardList, ListChecks,
 } from 'lucide-react';
 import { crewReady, jobInactive, jobCompleted, jobNeedsReplacement, shiftIsUpcoming, slotsAvailable, staffingOpen, type Account, type Job, type Shift, type Requirement } from '../lib/db';
 
@@ -20,15 +23,21 @@ export async function Shell({ account, current, children }: { account: Account; 
     <aside className="sidebar">
       <Brand />
       <nav aria-label={t("Workspace")}>
-        <p className="nav-label">{t("WORKSPACE")}</p>
-        {account.role === 'Operator' && <Link href="/pilot" aria-current={current === 'pilot' ? 'page' : undefined}>{t('Pilot desk')}</Link>}
-        <Link href="/" aria-current={current === 'jobs' ? 'page' : undefined}><BriefcaseBusiness size={18} />{t(worker ? 'Browse jobs' : account.role === 'Operator' ? 'Staffing desk' : 'My jobs')}</Link>
-        {worker && <Link href="/?view=applications" aria-current={current === 'applications' ? 'page' : undefined}><PanelsTopLeft size={18} />{t('My applications')}</Link>}
-        {account.role === 'Customer' && <Link href="/post" aria-current={current === 'post' ? 'page' : undefined}><Plus size={18} />{t('Post a job')}</Link>}
-        <Link href="/?view=rooms" aria-current={current === 'rooms' ? 'page' : undefined}><LockKeyhole size={17} />{t('Job rooms')}</Link>
-        {worker && <Link href="/profile" aria-current={current === 'profile' ? 'page' : undefined}><UserRound size={18} />{t('My profile')}</Link>}
-        {account.role !== 'Operator' && <Link href="/issues" aria-current={current === 'issues' ? 'page' : undefined}>{t('My issues')}</Link>}
-        <NotificationLink key={unread} label={t("Notifications")} initialUnread={unread} selected={current === 'notifications'} />
+        <div className="workspace-nav-group">
+          <p className="nav-label">{t("Workspace")}</p>
+          {account.role === 'Operator' && <Link href="/pilot" aria-current={current === 'pilot' ? 'page' : undefined}><ListChecks size={18} />{t('Pilot desk')}</Link>}
+          <Link href="/" aria-current={current === 'jobs' ? 'page' : undefined}><BriefcaseBusiness size={18} />{t(worker ? 'Browse jobs' : account.role === 'Operator' ? 'Staffing desk' : 'My jobs')}</Link>
+          {worker && <Link href="/?view=applications" aria-current={current === 'applications' ? 'page' : undefined}><PanelsTopLeft size={18} />{t('My applications')}</Link>}
+          {account.role === 'Customer' && <CrewLink href="/post" aria-current={current === 'post' ? 'page' : undefined}><Plus size={18} />{t('Post a job')}</CrewLink>}
+          <Link href="/?view=rooms" aria-current={current === 'rooms' ? 'page' : undefined}><LockKeyhole size={18} />{t('Job rooms')}</Link>
+        </div>
+        <div className="workspace-nav-group">
+          <p className="nav-label">{t("Account and support")}</p>
+          <NotificationLink key={unread} label={t("Notifications")} initialUnread={unread} selected={current === 'notifications'} />
+          {account.role !== 'Operator' && phoneEnabled() && <Link href="/phone">{t("Phone sign-in")}</Link>}
+          {worker && <Link href="/profile" aria-current={current === 'profile' ? 'page' : undefined}><UserRound size={18} />{t('My profile')}</Link>}
+          {account.role !== 'Operator' && <Link href="/issues" aria-current={current === 'issues' ? 'page' : undefined}><ClipboardList size={18} />{t('My issues')}</Link>}
+        </div>
       </nav>
     </aside>
     <div className="workspace">
@@ -36,7 +45,8 @@ export async function Shell({ account, current, children }: { account: Account; 
         <div className="location"><MapPin size={16} /> {t("Jamshedpur, Jharkhand")}</div>
         <div className="account-menu">
           <span><strong>{account.name}</strong><small>{t(account.role)}</small></span>
-          <form method="post" action="/api/account">
+          <LanguagePicker language={await getLanguage() ?? "en"} compact />
+          <form method="post" action="/api/account" data-crew-transition>
             <button className="button secondary" name="action" value="sign-out">{t('Sign out')}</button>
           </form>
         </div>

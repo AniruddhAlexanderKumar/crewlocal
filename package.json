@@ -15,7 +15,9 @@
     "verify:phone": "node scripts/verify-phone.mjs",
     "build:vercel": "CREWLOCAL_VERCEL=1 next build",
     "db:migrate:hosted": "node scripts/database.mjs migrate-hosted",
-    "db:validate:hosted": "node scripts/validate-hosted-copy.mjs"
+    "db:validate:hosted": "node scripts/validate-hosted-copy.mjs",
+    "check:launch": "node --use-env-proxy scripts/check-launch.mjs",
+    "verify:otp": "node scripts/verify-otp.mjs"
   },
   "engines": {
     "node": "24.x"
